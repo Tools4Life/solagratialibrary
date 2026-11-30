@@ -13,7 +13,9 @@ h1,h2,h3,p{margin:0}
 
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:12px;padding-bottom:12px}
-.brand{display:flex;align-items:center;flex:none;border-radius:10px}
+.brand{display:flex;align-items:center;gap:12px;flex:none;border-radius:10px;color:var(--fg)}
+.brand:hover{color:var(--fg)}
+.wm{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-style:italic;font-weight:600;font-size:26px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .brand img{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .brand:hover img,.brand:focus-visible img,.brand.tap img{transform:scale(1.08);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 8px 22px color-mix(in srgb,var(--acc) 32%,transparent)}
 .rule{border-top:1px solid var(--line)}
@@ -231,8 +233,8 @@ html.installed .a2hs{display:none}
   .why .card h3,.why .card p{font-size:13px}
   .hero{gap:18px;padding-top:12px;padding-bottom:20px}
   .hero-copy{gap:12px}
-  .title{gap:6px}
-  .title h1{font-size:48px}
+  .wm{font-size:24px}
+  .brand{gap:10px}
   .lead{font-size:15px;line-height:1.45}
   .mosaic{gap:8px}
   .mosaic .cap{padding:22px 4px 7px;font-size:12px}
