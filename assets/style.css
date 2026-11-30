@@ -79,7 +79,7 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .more{font-weight:600;font-size:15px}
 
 /* quotation */
-.quote{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 28px;align-items:center;max-width:920px;padding-top:56px;padding-bottom:56px}
+.quote{border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 28px;align-items:center;max-width:920px;padding-top:56px;padding-bottom:56px}
 .q-who img,.q-who .mono{width:96px;height:96px;border-radius:50%;border:2px solid var(--line2);object-fit:cover;object-position:50% 25%;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .q-who:hover img,.q-who.tap img{transform:scale(1.06);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .quote blockquote{margin:0;display:flex;flex-direction:column;gap:12px}
