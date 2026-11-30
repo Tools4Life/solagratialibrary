@@ -21,7 +21,7 @@
 
   /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
   (function () {
-    var SEL = '.brand,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.letters a', cur = null, sx = 0, sy = 0, t = 0;
+    var SEL = '.brand,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.letters button', cur = null, sx = 0, sy = 0, t = 0;
     function clear(wait) {
       var el = cur; cur = null; if (!el) return;
       clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
@@ -55,7 +55,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301452" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301456" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -118,13 +118,31 @@
       }).join('');
     }
     if (page === 'authors') {
-      var seen = {}, letters = [];
-      document.getElementById('names').innerHTML = A.map(function (a) {
-        var L = a.name[0].toUpperCase(), idAttr = '';
-        if (!seen[L]) { seen[L] = 1; letters.push(L); idAttr = ' id="l-' + L + '"'; }
-        return '<a class="row"' + idAttr + ' href="' + libHref([a.id]) + '">' + esc(a.name) + '</a>';
+      var seen = {}, letters = [], facesEl = document.getElementById('faces'), namesEl = document.getElementById('names'), lettersEl = document.getElementById('letters');
+      facesEl.innerHTML = FACES.map(function (id) {
+        var a = byId[id]; return a ? '<a class="au" data-l="' + a.name[0].toUpperCase() + '" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + esc(a.name) + '</span></a>' : '';
       }).join('');
-      document.getElementById('letters').innerHTML = letters.map(function (L) { return '<a href="#l-' + L + '">' + L + '</a>'; }).join('');
+      namesEl.innerHTML = A.map(function (a) {
+        var L = a.name[0].toUpperCase();
+        if (!seen[L]) { seen[L] = 1; letters.push(L); }
+        return '<a class="row" data-l="' + L + '" href="' + libHref([a.id]) + '">' + esc(a.name) + '</a>';
+      }).join('');
+      lettersEl.innerHTML = '<button type="button" class="all" data-l="" aria-pressed="true">All</button>' + letters.map(function (L) { return '<button type="button" data-l="' + L + '" aria-pressed="false">' + L + '</button>'; }).join('');
+      var pick = function (L) {
+        Array.prototype.forEach.call(lettersEl.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === L ? 'true' : 'false'); });
+        var n = 0;
+        Array.prototype.forEach.call(facesEl.children, function (el) { var on = !L || el.getAttribute('data-l') === L; el.hidden = !on; if (on) n++; });
+        Array.prototype.forEach.call(namesEl.children, function (el) { el.hidden = !!L && el.getAttribute('data-l') !== L; });
+        facesEl.hidden = n === 0;
+        try { history.replaceState(null, '', L ? '#' + L : location.pathname + location.search); } catch (e) {}
+      };
+      lettersEl.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+        var L = b.getAttribute('data-l');
+        pick(b.getAttribute('aria-pressed') === 'true' ? '' : L);
+      });
+      var h0 = (location.hash || '').replace('#', '').toUpperCase();
+      if (h0.length === 1 && seen[h0]) pick(h0);
     }
     if (page === 'home') {
       document.getElementById('search').addEventListener('submit', function (e) {

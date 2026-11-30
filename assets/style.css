@@ -53,7 +53,7 @@ h1,h2,h3,p{margin:0}
 .mosaic a:hover .cap,.mosaic a:focus-visible .cap,.mosaic a.tap .cap{opacity:1;transform:none}
 a,button,summary{-webkit-tap-highlight-color:transparent}
 .au.tap img,.au.tap .mono{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
-.au.tap span,.nav a.tap,.tg.tap,.crumb a.tap,.letters a.tap{color:var(--acc)}
+.au.tap span,.nav a.tap,.tg.tap,.crumb a.tap,.letters button.tap{color:var(--acc)}
 .row.tap{color:var(--acc);border-top-color:var(--acc)}
 .btn{transition:transform .15s ease,background .15s ease}
 .btn.tap{transform:scale(.97);background:#FFD27A}
@@ -82,9 +82,13 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .au:hover img,.au:focus-visible img{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .au:hover span,.au:focus-visible span{color:var(--acc)}
 
-.letters{display:none;gap:6px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.letters{display:flex;flex-wrap:wrap;gap:6px}
 .letters::-webkit-scrollbar{display:none}
-.letters a{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line2);color:var(--fg);font-weight:600;font-size:14px}
+.letters button{flex:none;min-width:44px;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--fg);font:600 14px Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.letters button:hover{border-color:var(--acc);color:var(--acc)}
+.letters button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0F1114}
+[data-theme="light"] .letters button[aria-pressed=true]{color:#fff}
+.au[hidden],.row[hidden],.faces[hidden]{display:none}
 .names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px}
 .row{display:flex;align-items:center;min-height:40px;border-top:1px solid var(--line);color:var(--mut2);font-size:15px;font-weight:500;transition:color .15s ease,padding-left .15s ease,border-color .15s ease;scroll-margin-top:16px}
 .row:hover,.row:focus-visible{color:var(--acc);padding-left:8px;border-top-color:var(--acc)}
@@ -181,7 +185,7 @@ html.installed .a2hs{display:none}
   .sec{padding-top:40px;padding-bottom:40px;gap:20px}
   .faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px}
   .au img{width:84px;height:84px}
-  .letters{display:flex}
+  .letters{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
   .names{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
   .row{min-height:48px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:48px}
   .cards{grid-template-columns:minmax(0,1fr);gap:16px}
