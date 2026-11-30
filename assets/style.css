@@ -47,7 +47,7 @@ h1,h2,h3,p{margin:0}
 .lead{font-size:19px;line-height:1.55;color:var(--mut);max-width:520px}
 .hero .pill{max-width:520px}
 .mosaic{flex:0 1 440px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mosaic a{position:relative;display:block;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px var(--acc);transition:transform .2s ease,box-shadow .2s ease}
+.mosaic a{position:relative;display:block;border-radius:12px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
 .mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;filter:grayscale(1) contrast(1.05);transition:filter .25s ease,transform .25s ease}
 .mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{filter:none;transform:scale(1.05)}
 .mosaic a:hover,.mosaic a:focus-visible,.mosaic a.tap{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
