@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301524" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301526" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -122,12 +122,12 @@
   function fileTitle(n, a) {
     var t = n.replace(/\.[A-Za-z0-9]+$/, '');
     t = t.replace(/([A-Za-z])_(s|t|ll|re|ve|d|m)\b/g, "$1'$2").replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-    t = t.replace(/ - \d{6,}$/, '');
+    t = t.replace(/[ -]*\d{8,}$/, '').replace(/ ?- ?$/, '').trim();          // catalogue numbers stuck on the end
     // sermons filed by text: "rom 06v01-04 Title" -> "Romans 6:1-4 . Title"
     var s = /^([1-3]?[A-Za-z]{2,4}) (\d{1,3})(?:v(\d{1,3})(?:-(\d{1,3}))?)? +(\S.*)$/i.exec(t);
     if (s && BOOKS[s[1].toLowerCase()]) {
       var ref = BOOKS[s[1].toLowerCase()] + ' ' + (+s[2]) + (s[3] ? ':' + (+s[3]) + (s[4] ? '–' + (+s[4]) : '') : '');
-      return ref + ' · ' + s[5].trim();
+      return ref + ' · ' + stripAuthor(s[5].trim(), a).replace(/ ?- ?$/, '').trim();
     }
     var m = /^(\S+) (.+)$/.exec(t);
     if (m && initialsMatch(m[1], a)) t = m[2];
