@@ -6,10 +6,10 @@
 <title>Devotional · Sola Gratia Library</title>
 <meta name="description" content="Daily readings from Spurgeon, Hawker, Winslow, Philpot and Mason.">
 <script>(function(){var t;try{t=localStorage.getItem('sgl-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t);if(navigator.standalone===true)document.documentElement.className+=' installed'})();</script>
-<link rel="icon" href="assets/icon.svg?v=202611301738" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-32.png?v=202611301738" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202611301738">
-<link rel="manifest" href="manifest.webmanifest?v=202611301738">
+<link rel="icon" href="assets/icon.svg?v=202611301741" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=202611301741" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202611301741">
+<link rel="manifest" href="manifest.webmanifest?v=202611301741">
 <meta name="theme-color" content="#0F1114">
 <meta name="apple-mobile-web-app-title" content="Sola Gratia">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,11 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=202611301738">
+<link rel="stylesheet" href="assets/style.css?v=202611301741">
 </head>
 <body data-page="devotional">
 <header class="lib-top">
-<a class="brand" href="index.html" aria-label="Sola Gratia Library, home"><img src="assets/icon.svg?v=202611301738" width="40" height="40" alt=""><span class="wm">Sola Gratia</span></a>
+<a class="brand" href="index.html" aria-label="Sola Gratia Library, home"><img src="assets/icon.svg?v=202611301741" width="40" height="40" alt=""><span class="wm">Sola Gratia</span></a>
 <nav class="nav" aria-label="Main">
 <a href="devotional.html" aria-current="page">Devotional</a>
 <a href="library.html#/">Library</a>
@@ -31,16 +31,22 @@
 </header>
 <main class="dv" id="dv">
 <h1 class="sr">Devotional</h1>
-<a class="dv-back" id="dv-back" href="#all" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All devotionals</a>
+<div class="dv-top" id="dv-back" hidden>
+<a class="dv-back" href="#all" aria-label="All devotionals"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div class="dv-ttl">
+<button class="dv-name" id="dv-name" type="button" aria-haspopup="true" aria-expanded="false"><span id="dv-name-t"></span><svg class="dv-caret" aria-hidden="true" width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M3.5 7 9 12.5 14.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<span class="dv-by" id="dv-by"></span>
+<div class="dv-menu" id="dv-which" role="menu" hidden></div>
+</div>
+</div>
 <div class="dv-list" id="dv-list"></div>
 <p class="dv-hint" id="dv-hint">Hold and drag to reorder.</p>
-<div class="dv-seg dv-which" id="dv-which" role="group" aria-label="Which devotional" hidden></div>
 <div class="dv-bar" id="dv-bar">
 <button class="dv-step" id="dv-prev" type="button" aria-label="Previous day"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <label class="dv-date"><span id="dv-label"></span><input id="dv-pick" type="date" aria-label="Pick a day"></label>
 <button class="dv-step" id="dv-next" type="button" aria-label="Next day"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3.5 12.5 9 7 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-</div>
 <div class="dv-seg" id="dv-seg" role="group" aria-label="Morning or evening" hidden><button type="button" data-s="m">Morning</button><button type="button" data-s="e">Evening</button></div>
+</div>
 <article class="dv-read" id="dv-read" aria-live="polite"></article>
 <button class="dv-today" id="dv-today" type="button" hidden>Back to today</button>
 </main>
@@ -54,7 +60,7 @@
 </ol>
 </details>
 </div></footer>
-<script src="assets/data.js?v=202611301738"></script>
-<script src="assets/app.js?v=202611301738"></script>
+<script src="assets/data.js?v=202611301741"></script>
+<script src="assets/app.js?v=202611301741"></script>
 </body>
 </html>

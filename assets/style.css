@@ -286,8 +286,28 @@ html.installed .a2hs{display:none}
 /* touch screens: swipe the quotation, no arrows */
 @media (hover:none){.q-nav{display:none}.quote footer{padding-right:0}}
 /* devotional */
-.dv-back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:40px;font-size:14px;font-weight:600;color:var(--mut2);margin-left:-4px}
+.dv-top{display:flex;align-items:flex-start;gap:6px;margin-left:-10px;padding-top:2px}
+.dv-top[hidden]{display:none}
+.dv-back{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--mut2)}
 .dv-back:hover,.dv-back.tap{color:var(--acc)}
+.dv-ttl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding-top:5px}
+.dv-name{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--fg);font:800 21px/1.25 Manrope,system-ui,sans-serif;letter-spacing:-.015em;text-align:left;cursor:default}
+.dv-name.multi{cursor:pointer}
+.dv-name .dv-caret{display:none;flex:none;color:var(--acc)}
+.dv-name.multi .dv-caret{display:block}
+.dv-name.multi:hover,.dv-name.multi.tap{color:var(--acc)}
+.dv-by{font-size:13px;color:var(--mut3)}
+.dv-menu{position:absolute;top:100%;left:-12px;z-index:10;margin-top:8px;min-width:240px;padding:6px;display:flex;flex-direction:column;background:var(--field);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.dv-menu[hidden]{display:none}
+.dv-menu button{min-height:44px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--fg);font:600 15px Manrope,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.dv-menu button:hover,.dv-menu button.tap{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.dv-menu button.on{color:var(--acc);font-weight:800}
+.dv-bar{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin-top:-2px}
+.dv-step{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:0;background:transparent;color:var(--mut3);cursor:pointer;transition:color .15s ease}
+.dv-step:first-child{margin-left:-10px}
+.dv-date{position:relative;font-weight:600;font-size:14px;color:var(--mut2);text-align:center;cursor:pointer;white-space:nowrap}
+.dv-seg{display:flex;margin-left:auto;gap:14px}
+.dv-seg button{height:36px;padding:0;border:0;background:transparent;color:var(--mut3);font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
 .dv-list{display:flex;flex-direction:column;gap:10px;padding-top:6px}
 .dv-row{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:8px 20px 8px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--bg);color:var(--fg);font:inherit;text-align:left;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,box-shadow .15s ease,scale .15s ease}
 .dv-row:hover,.dv-row.tap{border-color:var(--acc)}
@@ -295,27 +315,17 @@ html.installed .a2hs{display:none}
 .dv-rt{display:flex;flex-direction:column;min-width:0;line-height:1.3;gap:1px}
 .dv-rt b{font-size:16px;font-weight:700}
 .dv-rt i{font-style:normal;font-size:13px;color:var(--mut3);line-height:1.35}
-.dv-seg.dv-which{align-self:stretch}
-.dv-seg.dv-which button{flex:1;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:600px){.dv-seg.dv-which button{font-size:13.5px}}
 .dv-list.sorting .dv-row{transition:none}
 .dv-row.drag{z-index:5;border-color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.28);scale:1.02;cursor:grabbing}
 .dv-hint{text-align:center;font-size:13px;color:var(--mut3)}
 .dv-hint[hidden]{display:none}
-.dv-head{font-family:Manrope,system-ui,sans-serif;display:flex;flex-direction:column;gap:2px;line-height:1.3}
-.dv-head h2{font-size:15px;font-weight:700;margin:0}
-.dv-head span{font-size:13px;color:var(--acc)}
 .dv{max-width:720px;margin:0 auto;padding:4px 24px 56px;display:flex;flex-direction:column;gap:16px}
-.dv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px}
 .dv-bar[hidden],.dv-list[hidden],.dv-read[hidden],.dv-back[hidden]{display:none}
-.dv-step{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--mut2);cursor:pointer;transition:color .15s ease,border-color .15s ease}
-.dv-step:hover,.dv-step.tap{color:var(--acc);border-color:var(--acc)}
-.dv-date{position:relative;font-weight:800;font-size:17px;letter-spacing:-.01em;text-align:center;cursor:pointer}
+.dv-step:hover,.dv-step.tap{color:var(--acc)}
 .dv-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
-.dv-seg{display:flex;align-self:center;border:1px solid var(--line2);border-radius:999px;padding:3px}
 .dv-seg[hidden]{display:none}
-.dv-seg button{min-width:104px;height:36px;border:0;border-radius:999px;background:transparent;color:var(--mut2);font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
-.dv-seg button.on{background:var(--acc);color:var(--bg);font-weight:800}
+.dv-seg button.on{color:var(--acc);font-weight:800}
+.dv-seg button:hover,.dv-seg button.tap{color:var(--acc)}
 .dv-read{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-size:19px;line-height:1.65;display:flex;flex-direction:column;gap:1em;padding-top:6px;min-height:50vh}
 .dv-title{font-family:Manrope,system-ui,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
 .dv-text{font-style:italic;color:var(--fg);padding-left:16px;border-left:2px solid var(--acc)}
