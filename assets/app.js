@@ -77,7 +77,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301757" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301759" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -228,7 +228,7 @@
       function bookBtn(b, i) { return '<a class="st-b" href="#/' + encodeURIComponent(b) + '">' + esc(b) + '</a>'; }
       function rows(list, sortByAuthor, label) {
         var l = list.filter(function (r) { return byId[r[0]]; });
-        if (sortByAuthor) l = l.slice().sort(function (x, y) { return byId[x[0]].key.localeCompare(byId[y[0]].key, 'en', { sensitivity: 'base' }) || coll.compare(x[1], y[1]); });
+        if (sortByAuthor) l = l.slice().sort(function (x, y) { return (cut(x[2]) ? 1 : 0) - (cut(y[2]) ? 1 : 0) || byId[x[0]].key.localeCompare(byId[y[0]].key, 'en', { sensitivity: 'base' }) || coll.compare(x[1], y[1]); });
         return l.map(function (r) {
           var h = fileRow(byId[r[0]], r[1], r[2], true, true);
           if (label && /Sermons By TEXT\//.test(r[1])) h = h.replace(/<b>[^<]*<\/b>/, '<b>All sermons on ' + esc(label) + ', collected</b>');
@@ -256,7 +256,7 @@
       function viewBook(i) {
         var c = S.com[i] || [], s = S.ser[i] || [];
         main.innerHTML = '<div class="st-top"><a class="dv-back" href="#/" aria-label="All books"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><h2 class="st-name">' + esc(S.books[i]) + '</h2></div>' +
-          parts([['Commentaries', c.length, rows(c, true)], ['Sermons', s.length, rows(s, false, S.books[i])]]);
+          parts([['Commentaries', c.filter(function (r) { return !cut(r[2]); }).length || c.length, rows(c, true)], ['Sermons', s.filter(function (r) { return !cut(r[2]); }).length || s.length, rows(s, false, S.books[i])]]);
       }
       function viewRef() {
         var groups = [], by = {};
@@ -307,7 +307,7 @@
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611301757', cache = {}, byKey = {};
+      var V = '202611301759', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
       var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), nameBtn = el('dv-name'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
@@ -497,8 +497,13 @@
     }
     return h + '</nav>';
   }
+  /* 180 files were cut off at exactly 1 MB or 5 MB when the old site was archived; they cannot be opened */
+  function cut(sz) { return sz === 1048576 || sz === 5242880; }
   function fileRow(a, rel, sz, showAuthor, bare) {
     var n = rel.split('/').pop(), z = ext(n) === 'zip', f = z ? 'ZIP' : fmt(n);
+    if (cut(sz)) return '<div class="fr bad' + (showAuthor ? ' sa' : '') + '" data-f="' + esc(rel) + '" title="This copy is incomplete and cannot be opened">' +
+      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) + ' \u00b7 ' : '') + '<u>Incomplete copy</u></em></span></span>' +
+      '<span class="ty">' + f + '</span><span class="sz r">Incomplete</span><span class="dl"></span></div>';
     return '<a class="fr' + (showAuthor ? ' sa' : '') + (z ? ' zip' : '') + '" data-f="' + esc(rel) + '" href="' + fileUrl(a, rel) + '" target="_blank" rel="noopener"' + (z ? ' title="Downloads every file in this collection as one ZIP"' : '') + '>' +
       '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
       '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span><span class="dl">' + I.dl + '</span></a>';
@@ -567,14 +572,15 @@
     files.sort(function (x, y) { return coll.compare(x[0], y[0]); });
     var isZip = function (f) { return ext(f[0]) === 'zip'; };
     var zips = files.filter(isZip); files = files.filter(function (f) { return !isZip(f); });
-    if (!parts.length && a.zip && (files.length || dn.length)) zips = zips.filter(function (f) { return f[0] !== a.zip; });   // the Download all button already offers it
+    if (!parts.length && a.zip && (files.length || dn.length) && !a.files.some(function (f) { return f[0] === a.zip && cut(f[1]); })) zips = zips.filter(function (f) { return f[0] !== a.zip; });   // the Download all button already offers it
     document.title = a.name + ' · Sola Gratia Library';
     var here = parts.length ? dirTitle(parts[parts.length - 1], a) : a.name;
     var pic = portrait(a);
     if (!parts.length && a.more) pic = '<a class="plink" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + pic + '</a>';
     var h = crumbs(a, parts) + '<div class="strip">' + pic + '<div class="strip-t"><h1>' + esc(here) + (!parts.length && a.more ? '<a class="info" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + I.info + '</a>' : '') + '</h1><small>' +
       esc(parts.length ? '' : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small></div>';
-    if (!parts.length && a.zip) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
+    var zipCut = a.files.some(function (f) { return f[0] === a.zip && cut(f[1]); });
+    if (!parts.length && a.zip && !zipCut) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
     h += '</div><div>' + HEAD;
     h += dn.map(function (d) {
       var c = dirs[d] + (dirs[d] === 1 ? ' item' : ' items');

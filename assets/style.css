@@ -390,3 +390,9 @@ html.installed .a2hs{display:none}
   .st-rows{margin:0 -20px}
   .st-name{font-size:22px}
 }
+.fr.bad{cursor:default}
+.fr.bad:hover{background:transparent}
+.fr.bad .nm b,.fr.bad .ico{opacity:.45}
+.fr.bad .nm em u{display:inline;color:var(--mut3);font-style:italic}
+.fr.bad .nm em{display:block}
+.fr.bad .sz{font-style:italic}
