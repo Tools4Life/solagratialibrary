@@ -21,7 +21,7 @@
 
   /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
   (function () {
-    var SEL = '.brand,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt', cur = null, sx = 0, sy = 0, t = 0;
+    var SEL = '.brand,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
     function clear(wait) {
       var el = cur; cur = null; if (!el) return;
       clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
@@ -55,7 +55,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301511" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301518" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -117,7 +117,7 @@
 
   /* ---------- library: one page. Authors as portraits or as folders, a search box, and each author's files ---------- */
   var lib = document.getElementById('lib'), side = document.getElementById('side'), main = document.getElementById('main');
-  var qEl = document.getElementById('q'), viewBtn = document.getElementById('view');
+  var qEl = document.getElementById('q'), viewBtn = document.getElementById('view'), lettersEl = document.getElementById('letters'), LETTER = '';
   var VIEW = 'grid'; try { if (localStorage.getItem('sgl-view') === 'list') VIEW = 'list'; } catch (e) {}
   var VI = {
     list: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9H16a1.5 1.5 0 0 1 1.5 1.5v7.1A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -158,14 +158,27 @@
     return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
   }
 
+  (function () {
+    var seen = {}, ls = [];
+    A.forEach(function (a) { var L = a.name[0].toUpperCase(); if (!seen[L]) { seen[L] = 1; ls.push(L); } });
+    lettersEl.innerHTML = '<button type="button" data-l="" aria-pressed="true">All</button>' + ls.map(function (L) { return '<button type="button" data-l="' + L + '" aria-pressed="false">' + L + '</button>'; }).join('');
+    lettersEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      var L = b.getAttribute('data-l');
+      LETTER = L === LETTER ? '' : L;
+      Array.prototype.forEach.call(lettersEl.children, function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-l') === LETTER ? 'true' : 'false'); });
+      route(true);
+    });
+  })();
   function viewRoot() {
     document.title = 'Library \u00b7 Sola Gratia Library';
+    var keep = function (a) { return !LETTER || a.name[0].toUpperCase() === LETTER; };
     if (VIEW === 'list') {
-      main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + A.map(authorRow).join('') + '</div>';
+      main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + A.filter(keep).map(authorRow).join('') + '</div>';
     } else {
       var first = FACES.map(function (id) { return byId[id]; }), seen = {};
       first.forEach(function (a) { seen[a.id] = 1; });
-      main.innerHTML = '<div class="faces">' + first.concat(A.filter(function (a) { return !seen[a.id]; })).map(face).join('') + '</div>';
+      main.innerHTML = '<div class="faces">' + first.concat(A.filter(function (a) { return !seen[a.id]; })).filter(keep).map(face).join('') + '</div>';
     }
   }
   function viewSearch(q) {
@@ -223,7 +236,7 @@
     var a = parts.length ? byId[parts[0]] : null;
     if (document.activeElement !== qEl) qEl.value = q;
     lib.classList.toggle('root', !a);
-    viewBtn.hidden = !!a || !!q.trim();
+    viewBtn.hidden = lettersEl.hidden = !!a || !!q.trim();
     if (q.trim()) viewSearch(q.trim());
     else if (a) { cur = a.id; viewAuthor(a, parts.slice(1)); }
     else viewRoot();
