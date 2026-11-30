@@ -139,7 +139,7 @@
     document.title = a.name + ' · Sola Gratia Library';
     var here = parts.length ? dirTitle(parts[parts.length - 1]) : a.name;
     var h = crumbs(a, parts) + '<div class="strip">' + portrait(a) + '<div class="strip-t"><h1>' + esc(here) + '</h1><small>' +
-      esc(parts.length ? a.name : (a.dates || '')) + '</small></div>';
+      esc(parts.length ? a.name : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small></div>';
     if (!parts.length && a.zip) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
     h += '</div><div>' + HEAD;
     h += dn.map(function (d) {
