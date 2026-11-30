@@ -345,6 +345,7 @@ html.installed .a2hs{display:none}
 }
 @media (max-width:400px){.wm{font-size:21px}.brand{gap:8px}.brand img{width:36px;height:36px}.nav{gap:0 12px;font-size:14px}}
 /* menu button (phones) */
+.nv-i{display:none}
 .mb{display:none;width:44px;height:44px;margin-right:-10px;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--fg);cursor:pointer}
 .mb:hover,.mb.tap{color:var(--acc)}
 .tgl{display:none}
@@ -357,6 +358,9 @@ html.installed .a2hs{display:none}
   .nav a.tap,.nav .tg.tap{background:color-mix(in srgb,var(--acc) 12%,transparent)}
   .nav .tg{width:auto;height:48px;margin:6px 0 0;padding:0 14px;justify-content:flex-start;gap:12px;border-radius:9px;border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0;color:var(--mut2);font:600 16px Manrope,system-ui,sans-serif}
   .tgl{display:inline}
+  .nav a.nv-lib{gap:12px;margin-top:6px;border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+  .nv-i{display:block;flex:none;color:var(--mut2)}
+  .nav a.nv-lib[aria-current] .nv-i{color:var(--acc)}
 }
 /* study */
 .st{max-width:960px;margin:0 auto;padding:4px 24px 56px;display:flex;flex-direction:column;gap:18px}
