@@ -83,8 +83,12 @@ h1,h2,h3,p{margin:0}
 .a2hs summary::-webkit-details-marker{display:none}
 .a2hs summary:hover{color:var(--acc)}
 .a2hs ol{margin:4px 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
-@media (display-mode:standalone){.top,.lib-top{padding-top:36px}.a2hs{display:none}}
-html.installed .top,html.installed .lib-top{padding-top:36px}
+@media (display-mode:standalone){.top,.lib-top{padding-top:22px}.a2hs{display:none}}
+html.installed .top,html.installed .lib-top{padding-top:22px}
+/* Installed on a phone's Home Screen: the page itself never scrolls, the body does.
+   Nothing then slides under the status bar, so iOS has nothing to blur there. */
+html.installed{height:100%;overflow:hidden;scroll-behavior:auto}
+html.installed body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 html.installed .a2hs{display:none}
 
 /* library */

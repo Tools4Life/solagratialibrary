@@ -34,7 +34,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png?v=202611301413" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png?v=202611301416" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -207,7 +207,7 @@
       el.classList.toggle('on', on);
       if (on) { el.setAttribute('aria-current', 'page'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } else el.removeAttribute('aria-current');
     });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); document.body.scrollTop = 0;
   }
   window.addEventListener('hashchange', route);
   document.getElementById('search').addEventListener('submit', function (e) {
