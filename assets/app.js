@@ -55,7 +55,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301503" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301506" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -144,13 +144,6 @@
       var h0 = (location.hash || '').replace('#', '').toUpperCase();
       if (h0.length === 1 && seen[h0]) pick(h0);
     }
-    if (page === 'home') {
-      document.getElementById('search').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var q = qIn.value.trim();
-        location.href = q ? 'search.html#q=' + encodeURIComponent(q) : 'search.html';
-      });
-    }
     if (page === 'search') {
       var out = document.getElementById('results'), cnt = document.getElementById('count'), timer = 0;
       var run = function (q) {
@@ -185,40 +178,32 @@
   if (page !== 'library') return;
 
   /* ---------- library ---------- */
-  var side = document.getElementById('side'), main = document.getElementById('main'), qEl = document.getElementById('q');
-  side.innerHTML = '<span class="side-h">AUTHORS</span>' + A.map(function (a) {
+  var side = document.getElementById('side'), main = document.getElementById('main');
+  side.innerHTML = A.map(function (a) {
     return '<a href="' + libHref([a.id]) + '" data-id="' + esc(a.id) + '">' + I.folder + '<span>' + esc(a.name) + '</span></a>';
   }).join('');
 
   function crumbs(a, parts) {
-    var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="library.html#/">All authors</a>';
-    if (a) {
+    // parents only: the page title already names where you are
+    var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="authors.html">A\u2013Z</a>';
+    if (a && parts.length) {
       var chain = [a.id];
-      h += '<i>/</i>' + (parts.length ? '<a href="' + libHref(chain) + '">' + esc(a.name) + '</a>' : '<span>' + esc(a.name) + '</span>');
-      parts.forEach(function (p, i) {
+      h += '<i>/</i><a href="' + libHref(chain) + '">' + esc(a.name) + '</a>';
+      parts.slice(0, -1).forEach(function (p) {
         chain = chain.concat([p]);
-        h += '<i>/</i>' + (i < parts.length - 1 ? '<a href="' + libHref(chain) + '">' + esc(dirTitle(p)) + '</a>' : '<span>' + esc(dirTitle(p)) + '</span>');
+        h += '<i>/</i><a href="' + libHref(chain) + '">' + esc(dirTitle(p)) + '</a>';
       });
     }
     return h + '</nav>';
   }
-  function fileRow(a, rel, sz, showAuthor) {
+  function fileRow(a, rel, sz, showAuthor, bare) {
     var n = rel.split('/').pop(), z = ext(n) === 'zip', f = z ? 'ZIP' : fmt(n);
     return '<a class="fr' + (showAuthor ? ' sa' : '') + (z ? ' zip' : '') + '" href="' + fileUrl(a, rel) + '" target="_blank" rel="noopener"' + (z ? ' title="Downloads every file in this collection as one ZIP"' : '') + '>' +
-      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z ? 'Complete collection: ' : '') + esc(z && fileTitle(n, a) === fileTitle(n, a).toUpperCase() ? titleCase(fileTitle(n, a)) : fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
+      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(z && fileTitle(n, a) === fileTitle(n, a).toUpperCase() ? titleCase(fileTitle(n, a)) : fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
       '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span><span class="dl">' + I.dl + '</span></a>';
   }
   var HEAD = '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">SIZE</span><span></span></div>';
 
-  function viewRoot() {
-    document.title = 'Library · Sola Gratia Library';
-    main.innerHTML =
-      '<div class="strip"><div class="strip-t"><h1>Browse by author</h1><small>Choose an author to browse their books.</small></div></div><div>' +
-      '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' +
-      A.map(function (a) {
-        return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>' + a.files.length + (a.files.length === 1 ? ' item' : ' items') + '</em></span></span><span class="ty">Author</span><span class="sz r">' + a.files.length + '</span><span></span></a>';
-      }).join('') + '</div>';
-  }
   function viewAuthor(a, parts) {
     var prefix = parts.length ? parts.join('/') + '/' : '';
     var dirs = {}, files = [];
@@ -232,12 +217,13 @@
     files.sort(function (x, y) { return coll.compare(x[0], y[0]); });
     var isZip = function (f) { return ext(f[0]) === 'zip'; };
     var zips = files.filter(isZip); files = files.filter(function (f) { return !isZip(f); });
+    if (!parts.length && a.zip && (files.length || dn.length)) zips = zips.filter(function (f) { return f[0] !== a.zip; });   // the Download all button already offers it
     document.title = a.name + ' · Sola Gratia Library';
     var here = parts.length ? dirTitle(parts[parts.length - 1]) : a.name;
     var pic = portrait(a);
     if (!parts.length && a.more) pic = '<a class="plink" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + pic + '</a>';
     var h = crumbs(a, parts) + '<div class="strip">' + pic + '<div class="strip-t"><h1>' + esc(here) + (!parts.length && a.more ? '<a class="info" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + I.info + '</a>' : '') + '</h1><small>' +
-      esc(parts.length ? a.name : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small></div>';
+      esc(parts.length ? '' : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small></div>';
     if (!parts.length && a.zip) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
     h += '</div><div>' + HEAD;
     h += dn.map(function (d) {
@@ -245,41 +231,17 @@
       return '<a class="fr dir" href="' + libHref([a.id].concat(parts, [d])) + '"><span class="nm">' + I.folder + '<span><b>' + esc(dirTitle(d)) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
     }).join('');
     h += files.map(function (f) { return fileRow(a, f[0], f[1], false); }).join('');
-    if (zips.length) h += '<div class="grp">Complete collections</div>' + zips.map(function (f) { return fileRow(a, f[0], f[1], false); }).join('');
+    if (zips.length) h += '<div class="grp">Complete collections</div>' + zips.map(function (f) { return fileRow(a, f[0], f[1], false, true); }).join('');
     h += '</div>';
     main.innerHTML = h;
   }
-  function viewSearch(q) {
-    document.title = 'Search: ' + q + ' · Sola Gratia Library';
-    var terms = q.toLowerCase().split(/\s+/).filter(Boolean), hits = [], auth = [], MAX = 300, total = 0;
-    A.forEach(function (a) {
-      var an = (a.name + ' ' + a.id).toLowerCase();
-      if (terms.every(function (t) { return an.indexOf(t) >= 0; })) auth.push(a);
-      a.files.forEach(function (f) {
-        var hay = (an + ' ' + f[0]).toLowerCase().replace(/_/g, ' ');
-        if (terms.every(function (t) { return hay.indexOf(t) >= 0; })) { total++; if (hits.length < MAX) hits.push([a, f]); }
-      });
-    });
-    var h = crumbs(null, []) + '<div class="strip"><div class="strip-t"><h1>Results for “' + esc(q) + '”</h1></div></div>' +
-      '<p class="count">' + (total ? total + (total === 1 ? ' file' : ' files') + (total > MAX ? ', showing the first ' + MAX : '') : 'No files matched') + (auth.length ? ' · ' + auth.length + (auth.length === 1 ? ' author' : ' authors') : '') + '</p><div>';
-    h += auth.map(function (a) {
-      return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>Author</em></span></span><span class="ty">Author</span><span class="sz r">' + a.files.length + ' items</span><span></span></a>';
-    }).join('');
-    h += hits.map(function (x) { return fileRow(x[0], x[1][0], x[1][1], true); }).join('');
-    if (!total && !auth.length) h += '<p class="empty">Try an author’s surname or a single word from the title.</p>';
-    main.innerHTML = h + '</div>';
-  }
   function route() {
     var hsh = location.hash || '', cur = null;
-    if (hsh.indexOf('#q=') === 0) {
-      var q = ''; try { q = decodeURIComponent(hsh.slice(3)); } catch (e) {}
-      qEl.value = q;
-      if (q.trim()) viewSearch(q.trim()); else viewRoot();
-    } else {
-      var parts = hsh.replace(/^#\/?/, '').split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
-      var a = parts.length ? byId[parts[0]] : null;
-      if (a) { cur = a.id; viewAuthor(a, parts.slice(1)); } else viewRoot();
-    }
+    if (hsh.indexOf('#q=') === 0) { location.replace('search.html' + hsh); return; }      // searching has its own page
+    var parts = hsh.replace(/^#\/?/, '').split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
+    var a = parts.length ? byId[parts[0]] : null;
+    if (!a) { location.replace('authors.html'); return; }                                 // the list of authors is the Authors page
+    cur = a.id; viewAuthor(a, parts.slice(1));
     Array.prototype.forEach.call(side.querySelectorAll('a'), function (el) {
       var on = el.getAttribute('data-id') === cur;
       el.classList.toggle('on', on);
@@ -288,10 +250,5 @@
     window.scrollTo(0, 0); document.body.scrollTop = 0;
   }
   window.addEventListener('hashchange', route);
-  document.getElementById('search').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var q = qEl.value.trim();
-    location.hash = q ? 'q=' + encodeURIComponent(q) : '/';
-  });
   route();
 })();
