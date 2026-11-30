@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301735" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301738" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -212,7 +212,7 @@
   if (page === 'devotional') {
     (function () {
       var BOOKS = [
-        { k: 'me', a: 'Charles Spurgeon', t: 'Morning and Evening', f: ['CHS_Morning and Evening Daily Readings.PDF'], two: 1 },
+        { k: 'me', a: 'Charles Spurgeon', t: 'Morning and Evening', s: 'Morning & Evening', f: ['CHS_Morning and Evening Daily Readings.PDF'], two: 1 },
         { k: 'fc', a: 'Charles Spurgeon', t: 'Faith’s Checkbook', f: ['CHS_Faiths Checkbook.PDF'] },
         { k: 'hawker', a: 'Robert Hawker', t: 'The Poor Man’s Morning and Evening Portions', s: 'Poor Man’s Portions', f: ['RH_Poor Man\'s Morning and Evening.pdf'], two: 1, nofeb29: 1 },
         { k: 'winslow', a: 'Octavius Winslow', t: 'Morning and Evening Thoughts', tm: 'Morning Thoughts', te: 'Evening Thoughts', f: ['OW_Morning Thoughts.pdf', 'OW_Evening Thoughts.pdf'], two: 1 },
@@ -222,18 +222,22 @@
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611301735', cache = {}, byKey = {};
+      var V = '202611301738', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
-      var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
+      var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
       function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
       function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
       var day = today(), slot = new Date().getHours() < 15 ? 'm' : 'e';
       /* the reader's own order for the landing page, kept on this device */
       var order = [];
       try { var c0 = JSON.parse(localStorage.getItem('sgl-devo-cfg') || 'null'); if (c0 && c0.order) order = c0.order; } catch (e) {}
-      order = order.filter(function (k, i) { return byKey[k] && order.indexOf(k) === i; });
-      BOOKS.forEach(function (b) { if (order.indexOf(b.k) < 0) order.push(b.k); });
+      /* one pill per author; an author with two devotionals gets a switch inside */
+      var byAuthor = {}, last = {};
+      BOOKS.forEach(function (b) { (byAuthor[b.a] = byAuthor[b.a] || []).push(b); });
+      order = order.filter(function (k, i) { return byAuthor[k] && order.indexOf(k) === i; });
+      BOOKS.forEach(function (b) { if (order.indexOf(b.a) < 0) order.push(b.a); });
+      try { last = JSON.parse(localStorage.getItem('sgl-devo-last') || '{}') || {}; } catch (e) {}
       function save() { try { localStorage.setItem('sgl-devo-cfg', JSON.stringify({ order: order })); } catch (e) {} }
       function current() { var k = location.hash.slice(1); return byKey[k] || null; }
       function name(b) { return b.two && b.tm ? (slot === 'e' ? b.te : b.tm) : b.t; }
@@ -256,14 +260,14 @@
       function noFeb29(b) { var d = mmdd(); return b.nofeb29 && d[0] === '02' && d[1] === '29'; }
       var seq = 0;
       function paintList() {
-        listEl.innerHTML = order.map(function (k) {
-          var b = byKey[k], a = byId[b.a];
-          return '<button type="button" class="dv-row" data-k="' + k + '">' + portrait(a) + '<span class="dv-rt"><b>' + esc(b.t) + '</b><i>' + esc(a.name) + '</i></span></button>';
+        listEl.innerHTML = order.map(function (id) {
+          var a = byId[id];
+          return '<button type="button" class="dv-row" data-k="' + esc(id) + '">' + portrait(a) + '<span class="dv-rt"><b>' + esc(a.name) + '</b>' + byAuthor[id].map(function (b) { return '<i>' + esc(b.t) + '</i>'; }).join('') + '</span></button>';
         }).join('');
       }
       function paintRead(b, keepScroll) {
         var mine = seq, d = mmdd(), a = byId[b.a];
-        var head = '<header class="dv-head"><h2>' + esc(name(b)) + '</h2><span>' + esc(a.name) + '</span></header>';
+        var head = '<header class="dv-head">' + (byAuthor[b.a].length > 1 ? '' : '<h2>' + esc(name(b)) + '</h2>') + '<span>' + esc(a.name) + '</span></header>';
         var foot = '<footer class="dv-src"><a href="' + src(b) + '">Open the book</a></footer>';
         if (noFeb29(b)) { read.innerHTML = head + '<p class="dv-none">' + esc(b.t) + ' has no reading for February 29. It goes from February 28 to March 1.</p>' + foot; return; }
         load(b, d[0]).then(function (m) {
@@ -281,6 +285,10 @@
         pick.value = iso(day);
         todayBtn.hidden = isToday || !b;
         seg.hidden = !(b && b.two);
+        var sib = b ? byAuthor[b.a] : [];
+        which.hidden = sib.length < 2;
+        which.innerHTML = sib.length < 2 ? '' : sib.map(function (x) { return '<button type="button" data-k="' + x.k + '"' + (x === b ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.s || x.t) + '</button>'; }).join('');
+        if (b) { last[b.a] = b.k; try { localStorage.setItem('sgl-devo-last', JSON.stringify(last)); } catch (e) {} }
         Array.prototype.forEach.call(seg.children, function (c) { var on = c.getAttribute('data-s') === slot; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         back.hidden = !b; bar.hidden = !b; read.hidden = !b; listEl.hidden = !!b; hint.hidden = !!b;
         if (b) paintRead(b, keepScroll); else { read.innerHTML = ''; paintList(); }
@@ -341,7 +349,9 @@
         listEl.addEventListener('click', function (e) {
           var el = e.target.closest('.dv-row'); if (!el) return;
           if (justDragged) { e.preventDefault(); return; }
-          location.hash = '#' + el.getAttribute('data-k');
+          var id = el.getAttribute('data-k'), bs = byAuthor[id], pickB = bs[0];
+          bs.forEach(function (x) { if (x.k === last[id]) pickB = x; });
+          location.hash = '#' + pickB.k;
         });
         /* keyboard: Alt+Up / Alt+Down moves the focused pill */
         listEl.addEventListener('keydown', function (e) {
@@ -352,6 +362,7 @@
           order = rows().map(function (r) { return r.getAttribute('data-k'); }); save(); el.focus();
         });
       })();
+      which.addEventListener('click', function (e) { var c = e.target.closest('button'); if (!c) return; history.replaceState(null, '', '#' + c.getAttribute('data-k')); render(true); });
       seg.addEventListener('click', function (e) { var c = e.target.closest('button'); if (!c) return; slot = c.getAttribute('data-s'); render(true); });
       el('dv-prev').addEventListener('click', function () { move(-1); });
       el('dv-next').addEventListener('click', function () { move(1); });
