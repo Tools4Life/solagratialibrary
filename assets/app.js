@@ -1,0 +1,197 @@
+(function () {
+  'use strict';
+  var LIB = window.LIB, A = LIB.authors, BASE = LIB.base;
+  var byId = {};
+  A.forEach(function (a) { byId[a.id] = a; });
+
+  /* ---------- theme ---------- */
+  function setTheme(t, save) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.querySelector('.tg');
+    if (b) { var l = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; b.setAttribute('aria-label', l); b.title = l; }
+    if (save) { try { localStorage.setItem('sgl-theme', t); } catch (e) {} }
+  }
+  var tg = document.querySelector('.tg');
+  if (tg) {
+    setTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
+    tg.addEventListener('click', function () {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+  function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
+  function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
+  function portrait(a, cls) {
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
+    var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
+    return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
+  }
+  var FMT = { pdf: 'PDF', epub: 'EPUB', mobi: 'Kindle', zip: 'ZIP' };
+  function ext(n) { var m = /\.([A-Za-z0-9]+)$/.exec(n); return m ? m[1].toLowerCase() : ''; }
+  function fmt(n) { var e = ext(n); return FMT[e] || e.toUpperCase(); }
+  function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function titleCase(s) { return s.toLowerCase().replace(/(^|[\s\-(])([a-z])/g, function (m, p, c) { return p + c.toUpperCase(); }); }
+  function fileTitle(n, a) {
+    var t = n.replace(/\.[A-Za-z0-9]+$/, '');
+    t = t.replace(/^[A-Za-z]{2,5}_(?=\S)/, '').replace(/_/g, ' ');
+    var nm = [a.name, a.id];
+    for (var i = 0; i < nm.length; i++) {
+      var suf = ' - ' + nm[i];
+      if (t.length > suf.length && t.slice(-suf.length).toLowerCase() === suf.toLowerCase()) t = t.slice(0, -suf.length);
+    }
+    var m = /^(.*\S),? (The|A|An)$/.exec(t);
+    if (m && m[1].length > 2) t = m[2] + ' ' + m[1];
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  function dirTitle(n) {
+    if (/for your ereader|ipad epubs/i.test(n)) return 'E-reader editions';
+    var t = n.replace(/^[A-Za-z]{2,5}_(?=\S)/, '');
+    var m = /^\d+_(.+)$/.exec(t);
+    if (m) return titleCase(m[1].replace(/_/g, ' '));
+    t = t.replace(/_/g, ' ');
+    if (t === t.toUpperCase()) t = titleCase(t);
+    return t;
+  }
+  var coll = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  var I = {
+    folder: '<svg class="ico fo" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9H16a1.5 1.5 0 0 1 1.5 1.5v7.1A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    file: '<svg class="ico fi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.5 2.75h6l3.5 3.6v9.4a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V4.25a1.5 1.5 0 0 1 1.5-1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 2.75v3.6H15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    dl: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.5v9m0 0L5.5 8M9 11.5 12.5 8M3 14.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  /* ---------- home ---------- */
+  var page = document.body.getAttribute('data-page');
+  if (page === 'home') {
+    var HERO = ['Charles Spurgeon', 'John Calvin', 'John Bunyan', 'John Gill', 'Matthew Henry', 'Thomas Watson', 'Richard Baxter', 'Stephen Charnock', 'Thomas Boston', 'Isaac Watts', 'Horatius Bonar', 'J. C. Philpot'];
+    var FACES = HERO.concat(['David Brainerd', 'William Carey', 'Robert Hawker', 'William Huntington', 'Octavius Winslow', 'Thomas Bradbury', 'Loraine Boettner', 'Henry Mahan', 'Don Fortner']);
+    document.getElementById('mosaic').innerHTML = HERO.map(function (id) {
+      var a = byId[id]; return a ? '<a href="' + libHref([a.id]) + '" aria-label="' + esc(a.name) + '"><img src="assets/portraits/' + a.img + '.png" alt="" loading="eager"></a>' : '';
+    }).join('');
+    document.getElementById('faces').innerHTML = FACES.map(function (id) {
+      var a = byId[id]; return a ? '<a class="au" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + esc(a.name) + '</span></a>' : '';
+    }).join('');
+    var seen = {}, letters = [];
+    document.getElementById('names').innerHTML = A.map(function (a) {
+      var L = a.name[0].toUpperCase(), idAttr = '';
+      if (!seen[L]) { seen[L] = 1; letters.push(L); idAttr = ' id="l-' + L + '"'; }
+      return '<a class="row"' + idAttr + ' href="' + libHref([a.id]) + '">' + esc(a.name) + '</a>';
+    }).join('');
+    document.getElementById('letters').innerHTML = letters.map(function (L) { return '<a href="#l-' + L + '">' + L + '</a>'; }).join('');
+    document.getElementById('search').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = document.getElementById('q').value.trim();
+      location.href = q ? 'library.html#q=' + encodeURIComponent(q) : 'library.html';
+    });
+    return;
+  }
+  if (page !== 'library') return;
+
+  /* ---------- library ---------- */
+  var side = document.getElementById('side'), main = document.getElementById('main'), qEl = document.getElementById('q');
+  side.innerHTML = '<span class="side-h">LIBRARY</span>' + A.map(function (a) {
+    return '<a href="' + libHref([a.id]) + '" data-id="' + esc(a.id) + '">' + I.folder + '<span>' + esc(a.name) + '</span></a>';
+  }).join('');
+
+  function crumbs(a, parts) {
+    var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="library.html#/">Library</a>';
+    if (a) {
+      var chain = [a.id];
+      h += '<i>/</i>' + (parts.length ? '<a href="' + libHref(chain) + '">' + esc(a.name) + '</a>' : '<span>' + esc(a.name) + '</span>');
+      parts.forEach(function (p, i) {
+        chain = chain.concat([p]);
+        h += '<i>/</i>' + (i < parts.length - 1 ? '<a href="' + libHref(chain) + '">' + esc(dirTitle(p)) + '</a>' : '<span>' + esc(dirTitle(p)) + '</span>');
+      });
+    }
+    return h + '</nav>';
+  }
+  function fileRow(a, rel, sz, showAuthor) {
+    var n = rel.split('/').pop(), f = fmt(n);
+    return '<a class="fr' + (showAuthor ? ' sa' : '') + '" href="' + fileUrl(a, rel) + '" target="_blank" rel="noopener">' +
+      '<span class="nm">' + I.file + '<span><b>' + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' · ' : '') + f + ' · ' + size(sz) + '</u></em></span></span>' +
+      '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span><span class="dl">' + I.dl + '</span></a>';
+  }
+  var HEAD = '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">SIZE</span><span></span></div>';
+
+  function viewRoot() {
+    document.title = 'Library · Sola Gratia Library';
+    main.innerHTML = crumbs(null, []) +
+      '<div class="strip"><div class="strip-t"><h1>Library</h1><small>Choose an author to browse their books.</small></div></div><div>' +
+      '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' +
+      A.map(function (a) {
+        return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>' + a.files.length + (a.files.length === 1 ? ' item' : ' items') + '</em></span></span><span class="ty">Author</span><span class="sz r">' + a.files.length + '</span><span></span></a>';
+      }).join('') + '</div>';
+  }
+  function viewAuthor(a, parts) {
+    var prefix = parts.length ? parts.join('/') + '/' : '';
+    var dirs = {}, files = [];
+    a.files.forEach(function (f) {
+      if (f[0].indexOf(prefix) !== 0) return;
+      var rest = f[0].slice(prefix.length), i = rest.indexOf('/');
+      if (i < 0) files.push(f); else { var d = rest.slice(0, i); dirs[d] = (dirs[d] || 0) + 1; }
+    });
+    var dn = Object.keys(dirs).sort(coll.compare);
+    if (!dn.length && !files.length) { location.replace(libHref([a.id])); return; }
+    files.sort(function (x, y) { return coll.compare(x[0], y[0]); });
+    document.title = a.name + ' · Sola Gratia Library';
+    var here = parts.length ? dirTitle(parts[parts.length - 1]) : a.name;
+    var h = crumbs(a, parts) + '<div class="strip">' + portrait(a) + '<div class="strip-t"><h1>' + esc(here) + '</h1><small>' +
+      esc(parts.length ? a.name : (a.dates || '')) + '</small></div>';
+    if (!parts.length && a.zip) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
+    h += '</div><div>' + HEAD;
+    h += dn.map(function (d) {
+      var c = dirs[d] + (dirs[d] === 1 ? ' item' : ' items');
+      return '<a class="fr dir" href="' + libHref([a.id].concat(parts, [d])) + '"><span class="nm">' + I.folder + '<span><b>' + esc(dirTitle(d)) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
+    }).join('');
+    h += files.map(function (f) { return fileRow(a, f[0], f[1], false); }).join('') + '</div>';
+    main.innerHTML = h;
+  }
+  function viewSearch(q) {
+    document.title = 'Search: ' + q + ' · Sola Gratia Library';
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean), hits = [], auth = [], MAX = 300, total = 0;
+    A.forEach(function (a) {
+      var an = (a.name + ' ' + a.id).toLowerCase();
+      if (terms.every(function (t) { return an.indexOf(t) >= 0; })) auth.push(a);
+      a.files.forEach(function (f) {
+        var hay = (an + ' ' + f[0]).toLowerCase().replace(/_/g, ' ');
+        if (terms.every(function (t) { return hay.indexOf(t) >= 0; })) { total++; if (hits.length < MAX) hits.push([a, f]); }
+      });
+    });
+    var h = crumbs(null, []) + '<div class="strip"><div class="strip-t"><h1>Results for “' + esc(q) + '”</h1></div></div>' +
+      '<p class="count">' + (total ? total + (total === 1 ? ' file' : ' files') + (total > MAX ? ', showing the first ' + MAX : '') : 'No files matched') + (auth.length ? ' · ' + auth.length + (auth.length === 1 ? ' author' : ' authors') : '') + '</p><div>';
+    h += auth.map(function (a) {
+      return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>Author</em></span></span><span class="ty">Author</span><span class="sz r">' + a.files.length + ' items</span><span></span></a>';
+    }).join('');
+    h += hits.map(function (x) { return fileRow(x[0], x[1][0], x[1][1], true); }).join('');
+    if (!total && !auth.length) h += '<p class="empty">Try an author’s surname or a single word from the title.</p>';
+    main.innerHTML = h + '</div>';
+  }
+  function route() {
+    var hsh = location.hash || '', cur = null;
+    if (hsh.indexOf('#q=') === 0) {
+      var q = ''; try { q = decodeURIComponent(hsh.slice(3)); } catch (e) {}
+      qEl.value = q;
+      if (q.trim()) viewSearch(q.trim()); else viewRoot();
+    } else {
+      var parts = hsh.replace(/^#\/?/, '').split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
+      var a = parts.length ? byId[parts[0]] : null;
+      if (a) { cur = a.id; viewAuthor(a, parts.slice(1)); } else viewRoot();
+    }
+    Array.prototype.forEach.call(side.querySelectorAll('a'), function (el) {
+      var on = el.getAttribute('data-id') === cur;
+      el.classList.toggle('on', on);
+      if (on) { el.setAttribute('aria-current', 'page'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } else el.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  document.getElementById('search').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = qEl.value.trim();
+    location.hash = q ? 'q=' + encodeURIComponent(q) : '/';
+  });
+  route();
+})();
