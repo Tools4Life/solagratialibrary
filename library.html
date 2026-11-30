@@ -6,7 +6,12 @@
 <title>Library · Sola Gratia Library</title>
 <meta name="description" content="Browse every author and download books as PDF, EPUB or Kindle.">
 <script>(function(){var t;try{t=localStorage.getItem('sgl-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t)})();</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1114'/%3E%3Cpath d='M9 8h6.5a3.5 3.5 0 0 1 3.5 3.5V24a3 3 0 0 0-3-3H9zM23 8h-1.5A2.5 2.5 0 0 0 19 10.500' fill='none' stroke='%23F2B544' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F1114">
+<meta name="apple-mobile-web-app-title" content="Sola Gratia">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
@@ -14,7 +19,7 @@
 </head>
 <body data-page="library">
 <header class="lib-top">
-<a class="brand" href="index.html">Sola Gratia Library</a>
+<a class="brand" href="index.html" aria-label="Sola Gratia Library, home"><img src="assets/icon.svg" width="40" height="40" alt=""></a>
 <form id="search" role="search">
 <label class="sr" for="q">Search the library</label>
 <input id="q" type="search" placeholder="Search all authors and titles" autocomplete="off">

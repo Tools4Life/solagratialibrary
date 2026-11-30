@@ -13,8 +13,9 @@ h1,h2,h3,p{margin:0}
 
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:12px;padding-bottom:12px}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--fg)}
-.brand:hover{color:var(--fg)}
+.brand{display:flex;align-items:center;flex:none;border-radius:10px}
+.brand img{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2)}
+.rule{border-top:1px solid var(--line)}
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;font-size:15px;font-weight:500}
 .nav a{color:var(--mut2);display:inline-flex;align-items:center;min-height:44px}
 .nav a:hover{color:var(--acc)}
@@ -127,8 +128,7 @@ h1,h2,h3,p{margin:0}
 
 @media (max-width:900px){
   .wrap{padding:0 20px}
-  .nav{gap:0 14px}
-  .nav a.opt{display:none}
+  .nav{gap:0 18px}
   .hero{gap:28px;padding-top:28px;padding-bottom:40px}
   .hero-copy{gap:20px;flex-basis:100%}
   .eyebrow{font-size:12px}
@@ -146,9 +146,9 @@ h1,h2,h3,p{margin:0}
   .card h3{font-size:17px}.card p{font-size:15px}
   .why-lead p{font-size:16px}
   .side{display:none}
-  .lib-top{padding:8px 8px 8px 20px;flex-wrap:wrap}
-  .lib-top form{order:3;flex-basis:100%;max-width:none;margin:0 12px 4px 0}
-  .lib-top .brand{flex:1}
+  .lib-top{padding:8px 8px 8px 20px;gap:12px}
+  .lib-top form{flex:1 1 0;max-width:none;margin:0}
+  .lib-top .tg{margin-left:-8px}
   .main{border-left:0;padding:8px 0 40px;gap:14px}
   .crumb,.strip,.count{padding:0 20px}
   .strip img,.strip .mono{width:56px;height:56px}
