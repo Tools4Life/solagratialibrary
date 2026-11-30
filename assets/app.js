@@ -8,11 +8,11 @@
     var WHOLE = { 'Apostolic Fathers': 1, 'BIBLES': 1, 'Strongs Concordance': 1 };      // collections, not people
     A.forEach(function (a) {
       var w = a.name.split(/\s+/), last = w[w.length - 1];
-      if (WHOLE[a.id] || w.length < 2) { a.sur = ''; a.given = a.name; a.lf = a.name; a.key = a.name; }
+      if (WHOLE[a.id] || w.length < 2) { a.sur = ''; a.given = a.name; a.lf = a.name; a.key = a.name; a.ref = true; }
       else { a.sur = last; a.given = w.slice(0, -1).join(' '); a.lf = last + ', ' + a.given; a.key = last + ' ' + a.given; }
       a.L = a.key.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase();
     });
-    A.sort(function (x, y) { return x.key.localeCompare(y.key, 'en', { sensitivity: 'base' }); });
+    A.sort(function (x, y) { return (x.ref ? 1 : 0) - (y.ref ? 1 : 0) || x.key.localeCompare(y.key, 'en', { sensitivity: 'base' }); });   // people first, reference works last
   })();
 
   /* ---------- theme ---------- */
@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301526" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301531" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -169,7 +169,8 @@
   function rank(a) { var i = PRI.indexOf(a.id); return i < 0 ? 999 : i; }
   A.forEach(function (a) { if (a.img && FACES.indexOf(a.id) < 0) FACES.push(a.id); });
   FACES = FACES.filter(function (id) { return byId[id] && byId[id].img; });
-  function face(a) { return '<a class="au" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + (a.sur ? '<i>' + esc(a.given) + '</i> ' + esc(a.sur) : esc(a.name)) + '</span></a>'; }
+  var BOOK = '<span class="mono" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 20 20" fill="none"><path d="M10 5.2C8.4 4 6.300 3.600 3.500 3.750v11C6.300 14.600 8.400 15 10 16.200m0-11c1.600-1.200 3.700-1.600 6.500-1.450v11c-2.800-.15-4.900.25-6.500 1.450m0-11v11" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>';
+  function face(a) { return '<a class="au" href="' + libHref([a.id]) + '">' + (a.ref ? BOOK : portrait(a)) + '<span>' + (a.sur ? '<i>' + esc(a.given) + '</i> ' + esc(a.sur) : esc(a.name)) + '</span></a>'; }
 
   /* ---------- home ---------- */
   if (page === 'home') {
@@ -227,7 +228,7 @@
 
   (function () {
     var seen = {}, ls = [];
-    A.forEach(function (a) { if (!seen[a.L]) { seen[a.L] = 1; ls.push(a.L); } });
+    A.forEach(function (a) { if (!a.ref && !seen[a.L]) { seen[a.L] = 1; ls.push(a.L); } });
     ls.sort();
     lettersEl.innerHTML = '<button type="button" data-l="" aria-pressed="true">All</button>' + ls.map(function (L) { return '<button type="button" data-l="' + L + '" aria-pressed="false">' + L + '</button>'; }).join('');
     lettersEl.addEventListener('click', function (e) {
@@ -240,13 +241,17 @@
   })();
   function viewRoot() {
     document.title = 'Library \u00b7 Sola Gratia Library';
-    var list = A.filter(function (a) { return !LETTER || a.L === LETTER; });
-    if (VIEW === 'list') main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + list.map(authorRow).join('') + '</div>';
-    else if (LETTER) main.innerHTML = '<div class="faces">' + list.map(face).join('') + '</div>';
+    var people = A.filter(function (a) { return !a.ref && (!LETTER || a.L === LETTER); }), refs = LETTER ? [] : A.filter(function (a) { return a.ref; });
+    if (VIEW === 'list') {
+      main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + people.map(authorRow).join('') +
+        (refs.length ? '<div class="grp">Bibles and reference</div>' + refs.map(authorRow).join('') : '') + '</div>';
+    } else if (LETTER) main.innerHTML = '<div class="faces">' + people.map(face).join('') + '</div>';
     else {
-      // everyone at once: the authors we have portraits for, then a labelled second group, each in surname order
-      var pics = list.filter(function (a) { return a.img; }), rest = list.filter(function (a) { return !a.img; });
-      main.innerHTML = '<div class="faces">' + pics.map(face).join('') + '</div>' + (rest.length ? '<h2 class="grp2">More authors</h2><div class="faces">' + rest.map(face).join('') + '</div>' : '');
+      // everyone at once: authors with portraits, then the rest, then the works that are not by one author
+      var pics = people.filter(function (a) { return a.img; }), rest = people.filter(function (a) { return !a.img; });
+      main.innerHTML = '<div class="faces">' + pics.map(face).join('') + '</div>' +
+        (rest.length ? '<h2 class="grp2">More authors</h2><div class="faces">' + rest.map(face).join('') + '</div>' : '') +
+        (refs.length ? '<h2 class="grp2">Bibles and reference</h2><div class="faces">' + refs.map(face).join('') + '</div>' : '');
     }
   }
   function viewSearch(q) {
