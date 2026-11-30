@@ -77,7 +77,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301751" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301754" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -250,12 +250,31 @@
         S.ref.forEach(function (r) { if (!by[r[0]]) { by[r[0]] = []; groups.push(r[0]); } by[r[0]].push([r[1], r[2], r[3]]); });
         main.innerHTML = groups.map(function (g) { return '<div class="grp">' + esc(g) + '</div><div class="st-rows">' + rows(by[g], g !== 'Bibles') + '</div>'; }).join('');
       }
+      var TP = window.TOPICS || { topics: [] };
+      var BACK = function (href, label) { return '<a class="dv-back" href="' + href + '" aria-label="' + label + '"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'; };
+      function viewTopics() {
+        main.innerHTML = '<div class="st-grid">' + TP.topics.map(function (t) { return '<a class="st-b" href="#topic/' + encodeURIComponent(t.n) + '">' + esc(t.n) + '</a>'; }).join('') + '</div>' +
+          (TP.pilot ? '<p class="dv-hint st-note">Pilot: five topics, drawn from 26 books and Henry Mahan\u2019s sermon titles.</p>' : '');
+      }
+      function chRow(r) {
+        var a = byId[r[0]]; if (!a) return '';
+        return '<a class="fr sa" href="' + fileUrl(a, r[1]) + '#page=' + r[3] + '" target="_blank" rel="noopener"><span class="nm">' + I.file + '<span><b>' + esc(r[2]) + '</b><em>' + esc(a.name) + ' \u00b7 ' + esc(fileTitle(r[1].split('/').pop(), a)) + ' \u00b7 p. ' + r[3] + '</em></span></span><span class="ty">p. ' + r[3] + '</span><span class="sz r"></span><span class="dl">' + I.dl + '</span></a>';
+      }
+      function viewTopic(t) {
+        var seen = {}, ser = t.ser.filter(function (r) { var a = byId[r[0]]; if (!a) return false; var k = fileTitle(r[1].split('/').pop(), a).replace(/^.*\u00b7 /, '').toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+        main.innerHTML = '<div class="st-top">' + BACK('#topics', 'All topics') + '<h2 class="st-name">' + esc(t.n) + '</h2></div>' +
+          (t.books.length ? '<div class="grp">Whole books \u00b7 ' + t.books.length + '</div><div class="st-rows">' + rows(t.books, true) + '</div>' : '') +
+          (t.ch.length ? '<div class="grp">Chapters \u00b7 ' + t.ch.length + '</div><div class="st-rows">' + t.ch.map(chRow).join('') + '</div>' : '') +
+          (ser.length ? '<div class="grp">Sermons \u00b7 ' + ser.length + '</div><div class="st-rows">' + rows(ser, false) + '</div>' : '');
+      }
       function route() {
-        var h = location.hash, isRef = h === '#ref', i = -1;
+        var h = location.hash, isRef = h === '#ref', i = -1, topic = null, isTopics = h === '#topics';
+        if (h.indexOf('#topic/') === 0) { var tn = ''; try { tn = decodeURIComponent(h.slice(7)); } catch (e) {} TP.topics.forEach(function (t) { if (t.n === tn) topic = t; }); }
         if (h.indexOf('#/') === 0 && h.length > 2) { try { i = S.books.indexOf(decodeURIComponent(h.slice(2))); } catch (e) {} }
-        Array.prototype.forEach.call(tabs.children, function (t) { var on = (t.getAttribute('data-t') === 'r') === isRef; if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
-        tabs.hidden = i >= 0;
-        if (isRef) viewRef(); else if (i >= 0) viewBook(i); else viewBooks();
+        var curT = isRef ? 'r' : isTopics ? 't' : 's';
+        Array.prototype.forEach.call(tabs.children, function (t) { var on = t.getAttribute('data-t') === curT; if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+        tabs.hidden = i >= 0 || !!topic;
+        if (topic) viewTopic(topic); else if (isTopics) viewTopics(); else if (isRef) viewRef(); else if (i >= 0) viewBook(i); else viewBooks();
         (document.documentElement.classList.contains('installed') ? document.body : window).scrollTo(0, 0);
       }
       window.addEventListener('hashchange', route);
@@ -277,7 +296,7 @@
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611301751', cache = {}, byKey = {};
+      var V = '202611301754', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
       var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), nameBtn = el('dv-name'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
