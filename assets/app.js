@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301712" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301713" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -193,15 +193,18 @@
       }
       box.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
-        i = (i + (+b.getAttribute('data-d')) + list.length) % list.length; show();
+        i = (i + (+b.getAttribute('data-d')) + list.length) % list.length; show(); arm();
       });
       var sx = null;
       box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
       box.addEventListener('touchend', function (e) {
         if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
-        if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); }
+        if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); arm(); }
       }, { passive: true });
-      show();
+      /* moves on by itself every 20 seconds; a swipe or an arrow restarts the wait, and it stops while the page is in the background */
+      var timer = null;
+      function arm() { clearInterval(timer); timer = setInterval(function () { if (document.hidden) return; i = (i + 1) % list.length; show(); }, 20000); }
+      show(); arm();
     })();
     return;
   }
