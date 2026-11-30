@@ -51,8 +51,8 @@ h1,h2,h3,p{margin:0}
 .mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;filter:grayscale(1) contrast(1.05);transition:filter .25s ease,transform .25s ease}
 .mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{filter:none;transform:scale(1.05)}
 .mosaic a:hover,.mosaic a:focus-visible,.mosaic a.tap{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
-.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:20px 6px 8px;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.8));opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
-.mosaic a:hover .cap,.mosaic a:focus-visible .cap,.mosaic a.tap .cap{opacity:1;transform:none}
+.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 6px 8px;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.mosaic .cap i{font-style:normal;font-weight:500}
 a,button,summary{-webkit-tap-highlight-color:transparent}
 .au.tap img,.au.tap .mono{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .au.tap span,.nav a.tap,.tg.tap,.crumb a.tap,.letters button.tap{color:var(--acc)}
@@ -193,6 +193,24 @@ html.installed .a2hs{display:none}
   .lead{font-size:16px}
   .mosaic{flex-basis:100%;gap:8px}
   .verse blockquote{padding:36px 24px}
+}
+/* phones: header, headline, the twelve portraits and the verse all fit on the first screen */
+@media (max-width:600px){
+  .hero{gap:18px;padding-top:12px;padding-bottom:20px}
+  .hero-copy{gap:12px}
+  .hero h1{font-size:34px}
+  .lead{font-size:15px;line-height:1.45}
+  .mosaic{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .mosaic a,.mosaic a:hover,.mosaic a.tap{overflow:visible;border-radius:0;box-shadow:none;transform:none}
+  .mosaic img{border-radius:8px}
+  .mosaic a.tap img{box-shadow:0 0 0 2px var(--acc)}
+  .mosaic .cap{position:static;display:block;padding:4px 0 0;background:none;color:var(--mut2);font-size:10px;font-weight:600;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .mosaic .cap i{display:none}
+  .verse blockquote{padding:20px 24px;gap:10px}
+  .verse p{font-size:18px}
+  .verse cite{font-size:12px}
+}
+@media (max-width:900px){
   .sec{padding-top:40px;padding-bottom:40px;gap:20px}
   .faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px}
   .au img{width:84px;height:84px}
