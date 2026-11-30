@@ -201,6 +201,7 @@
         if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
         if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); }
       }, { passive: true });
+      show();
     })();
     return;
   }
