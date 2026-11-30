@@ -113,6 +113,7 @@ h1,h2,h3,p{margin:0}
 .strip-t{flex:1 1 260px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .strip h1{font-weight:800;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1}
 .strip small{font-size:14px;color:var(--mut3)}
+.morelink{align-self:flex-start;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .strip .btn{height:44px;padding:0 20px;font-size:14px}
 .tbl-h,.fr{display:grid;grid-template-columns:minmax(0,1fr) 80px 90px 44px;align-items:center;gap:12px;padding:0 12px}
 .tbl-h{padding-bottom:10px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--mut3)}
