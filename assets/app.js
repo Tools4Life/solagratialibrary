@@ -34,7 +34,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png?v=202611301228" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png?v=202611301232" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -151,7 +151,7 @@
     var here = parts.length ? dirTitle(parts[parts.length - 1]) : a.name;
     var h = crumbs(a, parts) + '<div class="strip">' + portrait(a) + '<div class="strip-t"><h1>' + esc(here) + '</h1><small>' +
       esc(parts.length ? a.name : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small>' +
-      (!parts.length && a.more ? '<a class="morelink" href="' + esc(a.more) + '" target="_blank" rel="noopener">More about ' + esc(a.name) + ' on Wikipedia</a>' : '') + '</div>';
+      (!parts.length && a.more ? '<a class="morelink" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="More about ' + esc(a.name) + ' on Wikipedia">More info</a>' : '') + '</div>';
     if (!parts.length && a.zip) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
     h += '</div><div>' + HEAD;
     h += dn.map(function (d) {
