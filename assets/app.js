@@ -55,7 +55,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301500" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301503" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -186,12 +186,12 @@
 
   /* ---------- library ---------- */
   var side = document.getElementById('side'), main = document.getElementById('main'), qEl = document.getElementById('q');
-  side.innerHTML = '<span class="side-h">LIBRARY</span>' + A.map(function (a) {
+  side.innerHTML = '<span class="side-h">AUTHORS</span>' + A.map(function (a) {
     return '<a href="' + libHref([a.id]) + '" data-id="' + esc(a.id) + '">' + I.folder + '<span>' + esc(a.name) + '</span></a>';
   }).join('');
 
   function crumbs(a, parts) {
-    var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="library.html#/">Library</a>';
+    var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="library.html#/">All authors</a>';
     if (a) {
       var chain = [a.id];
       h += '<i>/</i>' + (parts.length ? '<a href="' + libHref(chain) + '">' + esc(a.name) + '</a>' : '<span>' + esc(a.name) + '</span>');
@@ -212,8 +212,8 @@
 
   function viewRoot() {
     document.title = 'Library · Sola Gratia Library';
-    main.innerHTML = crumbs(null, []) +
-      '<div class="strip"><div class="strip-t"><h1>Library</h1><small>Choose an author to browse their books.</small></div></div><div>' +
+    main.innerHTML =
+      '<div class="strip"><div class="strip-t"><h1>Browse by author</h1><small>Choose an author to browse their books.</small></div></div><div>' +
       '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' +
       A.map(function (a) {
         return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>' + a.files.length + (a.files.length === 1 ? ' item' : ' items') + '</em></span></span><span class="ty">Author</span><span class="sz r">' + a.files.length + '</span><span></span></a>';

@@ -117,11 +117,11 @@ html.installed body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch
 html.installed .a2hs{display:none}
 
 /* library */
-.lib-top{display:flex;align-items:center;gap:8px 20px;padding:12px 24px;border-bottom:1px solid var(--line)}
-.lib-top form{flex:1 1 320px;max-width:560px;margin:0 auto;display:flex}
-.lib-top input{flex:1;min-width:0;height:44px;border:1px solid var(--line2);border-radius:999px;background:var(--field);color:var(--fg);padding:0 20px;font:500 15px Manrope,system-ui,sans-serif}
-.lib-top input:focus{outline:none;border-color:var(--acc)}
-.lib-top .tg{margin-left:0}
+.lib-top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 24px}
+.lib-bar{padding:0 24px 12px;border-bottom:1px solid var(--line)}
+.lib-bar form{max-width:560px;display:flex}
+.lib-bar input{flex:1;min-width:0;height:44px;border:1px solid var(--line2);border-radius:999px;background:var(--field);color:var(--fg);padding:0 20px;font:500 15px Manrope,system-ui,sans-serif}
+.lib-bar input:focus{outline:none;border-color:var(--acc)}
 .lib{display:flex;align-items:flex-start}
 .side{flex:none;width:280px;padding:20px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;max-height:100vh;overflow-y:auto}
 .side-h{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--mut3);padding:0 12px 10px}
@@ -193,9 +193,9 @@ html.installed .a2hs{display:none}
   .card h3{font-size:17px}.card p{font-size:15px}
   .why-lead p{font-size:16px}
   .side{display:none}
-  .lib-top{padding:8px 8px 8px 20px;gap:12px}
-  .lib-top form{flex:1 1 0;max-width:none;margin:0}
-  .lib-top .tg{margin-left:-8px}
+  .lib-top{padding:12px 20px 8px}
+  .lib-bar{padding:0 20px 12px}
+  .lib-bar form{max-width:none}
   .main{border-left:0;padding:8px 0 40px;gap:14px}
   .crumb,.strip,.count{padding:0 20px}
   .strip img,.strip .mono{width:56px;height:56px}
