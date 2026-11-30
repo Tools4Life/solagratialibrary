@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301621" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301625" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -201,7 +201,17 @@
         if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
         if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); }
       }, { passive: true });
-      show();
+      // size the block for the longest quotation, so nothing below it (and the arrows) ever moves
+      function fit() {
+        var keep = i, max = 0; box.style.minHeight = '';
+        for (i = 0; i < list.length; i++) { show(); max = Math.max(max, box.querySelector('blockquote').offsetHeight); }
+        i = keep; show(); H = max; box.querySelector('blockquote').style.minHeight = H + 'px';
+      }
+      var H = 0, show0 = show;
+      show = function () { show0(); if (H) box.querySelector('blockquote').style.minHeight = H + 'px'; };
+      fit(); var rt = 0;
+      window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(fit, 150); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
     return;
   }
