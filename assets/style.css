@@ -81,6 +81,7 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .au img,.au .mono{width:88px;height:88px;border-radius:50%;border:2px solid var(--line2);background:var(--field);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .au img{object-fit:cover;object-position:50% 25%}
 .au span{font-weight:600;font-size:13px;line-height:1.3;transition:color .18s ease}
+.au span i{font-style:normal;font-weight:500;color:var(--mut3)}
 .au:hover img,.au:focus-visible img{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .au:hover span,.au:focus-visible span{color:var(--acc)}
 
@@ -127,6 +128,7 @@ html.installed .a2hs{display:none}
 .lib-letters{padding:12px 24px;border-bottom:1px solid var(--line)}
 .lib-letters[hidden]{display:none}
 .lib-letters button{min-width:40px;height:40px}
+.grp2{margin:12px 0 0;padding-top:28px;border-top:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut3)}
 .lib.root .side{display:none}
 .lib.root .main{border-left:0;max-width:1184px;margin:0 auto}
 .lib-bar form{flex:1;max-width:560px;display:flex}
@@ -210,6 +212,7 @@ html.installed .a2hs{display:none}
   .lib.root .main{padding-top:0}
   .lib.root .tbl-h+.fr{border-top:0}
   .lib.root .main .faces{padding-top:16px}
+  .grp2{margin:8px 20px 0;padding-top:20px}
   .main .faces{padding:8px 12px 0}
   .main{border-left:0;padding:8px 0 40px;gap:14px}
   .crumb,.strip,.count{padding:0 20px}

@@ -3,6 +3,17 @@
   var LIB = window.LIB, A = LIB.authors, BASE = LIB.base;
   var byId = {};
   A.forEach(function (a) { byId[a.id] = a; });
+  /* ---------- order: by surname, the way a library shelves authors ---------- */
+  (function () {
+    var WHOLE = { 'Apostolic Fathers': 1, 'BIBLES': 1, 'Strongs Concordance': 1 };      // collections, not people
+    A.forEach(function (a) {
+      var w = a.name.split(/\s+/), last = w[w.length - 1];
+      if (WHOLE[a.id] || w.length < 2) { a.sur = ''; a.given = a.name; a.lf = a.name; a.key = a.name; }
+      else { a.sur = last; a.given = w.slice(0, -1).join(' '); a.lf = last + ', ' + a.given; a.key = last + ' ' + a.given; }
+      a.L = a.key.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase();
+    });
+    A.sort(function (x, y) { return x.key.localeCompare(y.key, 'en', { sensitivity: 'base' }); });
+  })();
 
   /* ---------- theme ---------- */
   function setTheme(t, save) {
@@ -55,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301518" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301524" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -65,26 +76,82 @@
   function fmt(n) { var e = ext(n); return FMT[e] || e.toUpperCase(); }
   function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function titleCase(s) { return s.toLowerCase().replace(/(^|[\s\-(])([a-z])/g, function (m, p, c) { return p + c.toUpperCase(); }); }
+  /* ---------- titles: turn the archive's file names into readable book and sermon titles ---------- */
+  var BOOKS = { gen: 'Genesis', exo: 'Exodus', lev: 'Leviticus', num: 'Numbers', deu: 'Deuteronomy', jos: 'Joshua', jdg: 'Judges', rut: 'Ruth', '1sa': '1 Samuel', '2sa': '2 Samuel', '1ki': '1 Kings', '2ki': '2 Kings', '1ch': '1 Chronicles', '2ch': '2 Chronicles', ezr: 'Ezra', neh: 'Nehemiah', est: 'Esther', job: 'Job', psa: 'Psalm', pro: 'Proverbs', ecc: 'Ecclesiastes', sng: 'Song of Solomon', isa: 'Isaiah', jer: 'Jeremiah', lam: 'Lamentations', eze: 'Ezekiel', dan: 'Daniel', hos: 'Hosea', joe: 'Joel', amo: 'Amos', oba: 'Obadiah', jon: 'Jonah', mic: 'Micah', nah: 'Nahum', hab: 'Habakkuk', zep: 'Zephaniah', hag: 'Haggai', zec: 'Zechariah', mal: 'Malachi', mat: 'Matthew', mar: 'Mark', luk: 'Luke', joh: 'John', act: 'Acts', acts: 'Acts', rom: 'Romans', '1co': '1 Corinthians', '2co': '2 Corinthians', gal: 'Galatians', eph: 'Ephesians', php: 'Philippians', col: 'Colossians', '1th': '1 Thessalonians', '2th': '2 Thessalonians', '1ti': '1 Timothy', '2ti': '2 Timothy', tit: 'Titus', phm: 'Philemon', heb: 'Hebrews', jam: 'James', jas: 'James', '1pe': '1 Peter', '2pe': '2 Peter', '1jo': '1 John', '2jo': '2 John', '3jo': '3 John', jud: 'Jude', rev: 'Revelation' };
+  var SMALL = { a: 1, an: 1, the: 1, and: 1, but: 1, or: 1, nor: 1, of: 1, 'in': 1, on: 1, at: 1, to: 1, 'for': 1, by: 1, 'with': 1, from: 1, as: 1 };
+  var KEEP = { KJV: 1, NT: 1, OT: 1, MTP: 1, DD: 1, II: 1, III: 1, IV: 1, VI: 1, VII: 1, VIII: 1, IX: 1, XI: 1, XII: 1 };
+  function tidyCaps(t) {
+    // shouting words become ordinary ones; roman numerals and a few abbreviations stay
+    return t.replace(/\bBK\b/g, 'Book').replace(/\bPT\b/g, 'Part').replace(/\b[A-Z][A-Z']+\b/g, function (w, i) {
+      if (KEEP[w]) return w;
+      if (SMALL[w.toLowerCase()]) return i > 0 ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase();
+      if (w.length === 2) return w;
+      return w.charAt(0) + w.slice(1).toLowerCase();
+    });
+  }
+  function initialsMatch(tok, a) {
+    // "AB", "JCP", "CHS", "MHry": starts with the first name's initial and its last capital is the surname's initial
+    if (!/^[A-Z]{2,4}[a-z]{0,2}$/.test(tok)) return false;
+    var w = a.name.replace(/[^A-Za-z' ]/g, '').split(/\s+/).filter(Boolean); if (w.length < 2) return false;
+    var caps = tok.replace(/[^A-Z]/g, '');
+    return caps.charAt(0) === w[0].charAt(0).toUpperCase() && caps.charAt(caps.length - 1) === w[w.length - 1].replace(/^M'/, 'M').charAt(0).toUpperCase();
+  }
+  var BOOKNAMES = (function () { var o = { psalms: 1, song: 1 }; Object.keys(BOOKS).forEach(function (k) { o[BOOKS[k].toLowerCase()] = 1; }); return o; })();
+  function surnames(a) {
+    var out = [], add = function (s) { var w = s.replace(/[^A-Za-z' ]/g, '').split(/\s+/).filter(Boolean); if (w.length > 1) out.push(w[w.length - 1].toLowerCase()); };
+    add(a.name); add(a.id); return out;
+  }
+  function stripAuthor(t, a) {
+    var sn = surnames(a), m, i;
+    // "... - Archibald Brown", "... - E. W. Bullinger, D.D": a trailing credit that names the author
+    m = /^(.*\S) - ([^-]{3,40})$/.exec(t);
+    if (m && !/\d/.test(m[2])) for (i = 0; i < sn.length; i++) if (m[2].toLowerCase().indexOf(sn[i]) >= 0) { t = m[1]; break; }
+    // "Keach-An Exposition", "Coles - A Practical", "Moorish, George - A New": a leading surname label
+    m = /^([A-Za-z']+)(?:, [A-Za-z. ]+)? ?- ?(\S.{3,})$/.exec(t);
+    if (m && sn.indexOf(m[1].toLowerCase()) >= 0) t = m[2];
+    m = /^(Index)[ -]+([A-Za-z']+)$/.exec(t);
+    if (m && sn.indexOf(m[2].toLowerCase()) >= 0) t = m[1];
+    var nm = [a.name, a.id, a.name.replace(/\./g, '')];
+    for (var i = 0; i < nm.length; i++) {
+      var suf = ' - ' + nm[i].toLowerCase(), pre = nm[i].toLowerCase();
+      if (t.length > suf.length && t.slice(-suf.length).toLowerCase() === suf) t = t.slice(0, -suf.length);
+      if (t.length > pre.length + 3 && t.slice(0, pre.length).toLowerCase() === pre && /[ -]/.test(t.charAt(pre.length))) t = t.slice(pre.length + 1).replace(/^[ -]+/, '');
+    }
+    return t;
+  }
   function fileTitle(n, a) {
     var t = n.replace(/\.[A-Za-z0-9]+$/, '');
-    t = t.replace(/^[A-Za-z]{2,5}_(?=\S)/, '').replace(/_/g, ' ');
-    var nm = [a.name, a.id];
-    for (var i = 0; i < nm.length; i++) {
-      var suf = ' - ' + nm[i];
-      if (t.length > suf.length && t.slice(-suf.length).toLowerCase() === suf.toLowerCase()) t = t.slice(0, -suf.length);
+    t = t.replace(/([A-Za-z])_(s|t|ll|re|ve|d|m)\b/g, "$1'$2").replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/ - \d{6,}$/, '');
+    // sermons filed by text: "rom 06v01-04 Title" -> "Romans 6:1-4 . Title"
+    var s = /^([1-3]?[A-Za-z]{2,4}) (\d{1,3})(?:v(\d{1,3})(?:-(\d{1,3}))?)? +(\S.*)$/i.exec(t);
+    if (s && BOOKS[s[1].toLowerCase()]) {
+      var ref = BOOKS[s[1].toLowerCase()] + ' ' + (+s[2]) + (s[3] ? ':' + (+s[3]) + (s[4] ? '–' + (+s[4]) : '') : '');
+      return ref + ' · ' + s[5].trim();
     }
-    var m = /^(.*\S),? (The|A|An)$/.exec(t);
+    var m = /^(\S+) (.+)$/.exec(t);
+    if (m && initialsMatch(m[1], a)) t = m[2];
+    t = stripAuthor(t, a);
+    // shelf-order numbers in front of a Bible book: "20 Proverbs", "16 - 2 Timothy"
+    m = /^\d{1,2} (?:- )?((?:[1-3] )?[A-Za-z]+)\b(.*)$/.exec(t);
+    if (m && BOOKNAMES[m[1].toLowerCase()]) t = m[1] + m[2];
+    if (t.indexOf(' ') < 0 && /-.*-/.test(t)) t = t.replace(/-/g, ' ');                 // Hyphens-used-as-spaces
+    t = t.replace(/\b(Volume|Vol|Part|Book)\.?(\d)/gi, '$1 $2').replace(/\b(Volume|Vol|Part|Book) 0+(\d)/gi, '$1 $2').replace(/ copy$/i, '');
+    t = tidyCaps(t);
+    m = /^(.*?),? (The|A|An)$/.exec(t);
     if (m && m[1].length > 2) t = m[2] + ' ' + m[1];
-    return t.replace(/\s+/g, ' ').trim();
+    t = t.replace(/\s+/g, ' ').replace(/ ?- ?$/, '').trim();
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
-  function dirTitle(n) {
+  function dirTitle(n, a) {
     if (/for your ereader|ipad epubs/i.test(n)) return 'E-reader editions';
-    var t = n.replace(/^[A-Za-z]{2,5}_(?=\S)/, '');
-    var m = /^\d+_(.+)$/.exec(t);
+    var m = /^\d+_(.+)$/.exec(n);
     if (m) return titleCase(m[1].replace(/_/g, ' '));
-    t = t.replace(/_/g, ' ');
-    if (t === t.toUpperCase()) t = titleCase(t);
-    return t;
+    var t = n.replace(/_/g, ' ').replace(/\s+/g, ' ').trim(), p = /^(\S+) (.+)$/.exec(t);
+    if (a && p && initialsMatch(p[1], a)) t = p[2];
+    if (a) t = stripAuthor(t, a);
+    t = tidyCaps(t);
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
   var coll = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   var I = {
@@ -102,7 +169,7 @@
   function rank(a) { var i = PRI.indexOf(a.id); return i < 0 ? 999 : i; }
   A.forEach(function (a) { if (a.img && FACES.indexOf(a.id) < 0) FACES.push(a.id); });
   FACES = FACES.filter(function (id) { return byId[id] && byId[id].img; });
-  function face(a) { return '<a class="au" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + esc(a.name) + '</span></a>'; }
+  function face(a) { return '<a class="au" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + (a.sur ? '<i>' + esc(a.given) + '</i> ' + esc(a.sur) : esc(a.name)) + '</span></a>'; }
 
   /* ---------- home ---------- */
   if (page === 'home') {
@@ -130,7 +197,7 @@
     viewBtn.setAttribute('title', to === 'list' ? 'Show as folders' : 'Show as portraits');
   }
   side.innerHTML = A.map(function (a) {
-    return '<a href="' + libHref([a.id]) + '" data-id="' + esc(a.id) + '">' + I.folder + '<span>' + esc(a.name) + '</span></a>';
+    return '<a href="' + libHref([a.id]) + '" data-id="' + esc(a.id) + '">' + I.folder + '<span>' + esc(a.lf) + '</span></a>';
   }).join('');
 
   function crumbs(a, parts) {
@@ -141,7 +208,7 @@
       h += '<i>/</i><a href="' + libHref(chain) + '">' + esc(a.name) + '</a>';
       parts.slice(0, -1).forEach(function (p) {
         chain = chain.concat([p]);
-        h += '<i>/</i><a href="' + libHref(chain) + '">' + esc(dirTitle(p)) + '</a>';
+        h += '<i>/</i><a href="' + libHref(chain) + '">' + esc(dirTitle(p, a)) + '</a>';
       });
     }
     return h + '</nav>';
@@ -149,18 +216,19 @@
   function fileRow(a, rel, sz, showAuthor, bare) {
     var n = rel.split('/').pop(), z = ext(n) === 'zip', f = z ? 'ZIP' : fmt(n);
     return '<a class="fr' + (showAuthor ? ' sa' : '') + (z ? ' zip' : '') + '" href="' + fileUrl(a, rel) + '" target="_blank" rel="noopener"' + (z ? ' title="Downloads every file in this collection as one ZIP"' : '') + '>' +
-      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(z && fileTitle(n, a) === fileTitle(n, a).toUpperCase() ? titleCase(fileTitle(n, a)) : fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
+      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
       '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span><span class="dl">' + I.dl + '</span></a>';
   }
   var HEAD = '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">SIZE</span><span></span></div>';
-  function authorRow(a) {
+  function authorRow(a, natural) {
     var c = a.files.length + (a.files.length === 1 ? ' item' : ' items');
-    return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(a.name) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
+    return '<a class="fr dir" href="' + libHref([a.id]) + '"><span class="nm">' + I.folder + '<span><b>' + esc(natural === true ? a.name : a.lf) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
   }
 
   (function () {
     var seen = {}, ls = [];
-    A.forEach(function (a) { var L = a.name[0].toUpperCase(); if (!seen[L]) { seen[L] = 1; ls.push(L); } });
+    A.forEach(function (a) { if (!seen[a.L]) { seen[a.L] = 1; ls.push(a.L); } });
+    ls.sort();
     lettersEl.innerHTML = '<button type="button" data-l="" aria-pressed="true">All</button>' + ls.map(function (L) { return '<button type="button" data-l="' + L + '" aria-pressed="false">' + L + '</button>'; }).join('');
     lettersEl.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -172,13 +240,13 @@
   })();
   function viewRoot() {
     document.title = 'Library \u00b7 Sola Gratia Library';
-    var keep = function (a) { return !LETTER || a.name[0].toUpperCase() === LETTER; };
-    if (VIEW === 'list') {
-      main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + A.filter(keep).map(authorRow).join('') + '</div>';
-    } else {
-      var first = FACES.map(function (id) { return byId[id]; }), seen = {};
-      first.forEach(function (a) { seen[a.id] = 1; });
-      main.innerHTML = '<div class="faces">' + first.concat(A.filter(function (a) { return !seen[a.id]; })).filter(keep).map(face).join('') + '</div>';
+    var list = A.filter(function (a) { return !LETTER || a.L === LETTER; });
+    if (VIEW === 'list') main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + list.map(authorRow).join('') + '</div>';
+    else if (LETTER) main.innerHTML = '<div class="faces">' + list.map(face).join('') + '</div>';
+    else {
+      // everyone at once: the authors we have portraits for, then a labelled second group, each in surname order
+      var pics = list.filter(function (a) { return a.img; }), rest = list.filter(function (a) { return !a.img; });
+      main.innerHTML = '<div class="faces">' + pics.map(face).join('') + '</div>' + (rest.length ? '<h2 class="grp2">More authors</h2><div class="faces">' + rest.map(face).join('') + '</div>' : '');
     }
   }
   function viewSearch(q) {
@@ -193,7 +261,7 @@
       });
     });
     var h = '<p class="count" aria-live="polite">' + (total ? total + (total === 1 ? ' file' : ' files') + (total > MAX ? ', showing the first ' + MAX : '') : 'No files matched') + (auth.length ? ' \u00b7 ' + auth.length + (auth.length === 1 ? ' author' : ' authors') : '') + '</p><div>';
-    h += auth.map(authorRow).join('') + hits.map(function (x) { return fileRow(x[0], x[1][0], x[1][1], true); }).join('');
+    h += auth.map(function (a) { return authorRow(a, true); }).join('') + hits.map(function (x) { return fileRow(x[0], x[1][0], x[1][1], true); }).join('');
     if (!total && !auth.length) h += '<p class="empty">Try a surname or a single word from the title.</p>';
     main.innerHTML = h + '</div>';
   }
@@ -213,7 +281,7 @@
     var zips = files.filter(isZip); files = files.filter(function (f) { return !isZip(f); });
     if (!parts.length && a.zip && (files.length || dn.length)) zips = zips.filter(function (f) { return f[0] !== a.zip; });   // the Download all button already offers it
     document.title = a.name + ' · Sola Gratia Library';
-    var here = parts.length ? dirTitle(parts[parts.length - 1]) : a.name;
+    var here = parts.length ? dirTitle(parts[parts.length - 1], a) : a.name;
     var pic = portrait(a);
     if (!parts.length && a.more) pic = '<a class="plink" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + pic + '</a>';
     var h = crumbs(a, parts) + '<div class="strip">' + pic + '<div class="strip-t"><h1>' + esc(here) + (!parts.length && a.more ? '<a class="info" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + I.info + '</a>' : '') + '</h1><small>' +
@@ -222,7 +290,7 @@
     h += '</div><div>' + HEAD;
     h += dn.map(function (d) {
       var c = dirs[d] + (dirs[d] === 1 ? ' item' : ' items');
-      return '<a class="fr dir" href="' + libHref([a.id].concat(parts, [d])) + '"><span class="nm">' + I.folder + '<span><b>' + esc(dirTitle(d)) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
+      return '<a class="fr dir" href="' + libHref([a.id].concat(parts, [d])) + '"><span class="nm">' + I.folder + '<span><b>' + esc(dirTitle(d, a)) + '</b><em>' + c + '</em></span></span><span class="ty">Folder</span><span class="sz r">' + c + '</span><span></span></a>';
     }).join('');
     h += files.map(function (f) { return fileRow(a, f[0], f[1], false); }).join('');
     if (zips.length) h += '<div class="grp">Complete collections</div>' + zips.map(function (f) { return fileRow(a, f[0], f[1], false, true); }).join('');
