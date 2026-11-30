@@ -69,6 +69,7 @@
   var I = {
     folder: '<svg class="ico fo" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9H16a1.5 1.5 0 0 1 1.5 1.5v7.1A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     file: '<svg class="ico fi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.5 2.75h6l3.5 3.6v9.4a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V4.25a1.5 1.5 0 0 1 1.5-1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 2.75v3.6H15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    info: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.200v4.600" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.300" r="1.100" fill="currentColor"/></svg>',
     dl: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.5v9m0 0L5.5 8M9 11.5 12.5 8M3 14.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
@@ -149,9 +150,8 @@
     files.sort(function (x, y) { return coll.compare(x[0], y[0]); });
     document.title = a.name + ' · Sola Gratia Library';
     var here = parts.length ? dirTitle(parts[parts.length - 1]) : a.name;
-    var h = crumbs(a, parts) + '<div class="strip">' + portrait(a) + '<div class="strip-t"><h1>' + esc(here) + '</h1><small>' +
-      esc(parts.length ? a.name : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small>' +
-      (!parts.length && a.more ? '<a class="morelink" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="More about ' + esc(a.name) + ' on Wikipedia">More info</a>' : '') + '</div>';
+    var h = crumbs(a, parts) + '<div class="strip">' + portrait(a) + '<div class="strip-t"><h1>' + esc(here) + (!parts.length && a.more ? '<a class="info" href="' + esc(a.more) + '" target="_blank" rel="noopener" aria-label="Biography of ' + esc(a.name) + ' on Wikipedia" title="Biography on Wikipedia">' + I.info + '</a>' : '') + '</h1><small>' +
+      esc(parts.length ? a.name : [a.dates, a.bio].filter(Boolean).join(' · ')) + '</small></div>';
     if (!parts.length && a.zip) h += '<a class="btn" href="' + fileUrl(a, a.zip) + '">' + I.dl + 'Download all</a>';
     h += '</div><div>' + HEAD;
     h += dn.map(function (d) {
