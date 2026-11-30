@@ -47,12 +47,14 @@ h1,h2,h3,p{margin:0}
 .lead{font-size:19px;line-height:1.55;color:var(--mut);max-width:520px}
 .hero .pill{max-width:520px}
 .mosaic{flex:0 1 440px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mosaic a{display:block;color:var(--fg)}
-.mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;border-radius:12px;filter:grayscale(1) contrast(1.05);transition:transform .2s ease,box-shadow .2s ease}
-.mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
-/* a caption under each portrait, the way a gallery labels a picture: the face stays clear */
-.mosaic .cap{display:block;padding-top:8px;font-size:11px;font-weight:600;line-height:1.25;letter-spacing:-.01em;text-align:center;white-space:nowrap}
-.mosaic .cap i{font-style:normal;font-weight:500;color:var(--mut3)}
+.mosaic a{position:relative;display:block;border-radius:12px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;filter:grayscale(1) contrast(1.05);transition:transform .25s ease}
+.mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{transform:scale(1.05)}
+.mosaic a:hover,.mosaic a:focus-visible,.mosaic a.tap{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
+/* the name sits on the card itself, along the bottom, held back so the portrait leads; it comes up to full strength on hover or press */
+.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 6px 8px;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.6));opacity:.72;transition:opacity .2s ease;pointer-events:none}
+.mosaic .cap i{font-style:normal}
+.mosaic a:hover .cap,.mosaic a:focus-visible .cap,.mosaic a.tap .cap{opacity:1}
 a,button,summary{-webkit-tap-highlight-color:transparent}
 .au.tap img,.au.tap .mono{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .au.tap span,.nav a.tap,.tg.tap,.crumb a.tap,.letters button.tap{color:var(--acc)}
@@ -201,10 +203,7 @@ html.installed .a2hs{display:none}
   .hero h1{font-size:34px}
   .lead{font-size:15px;line-height:1.45}
   .mosaic{gap:8px}
-  .mosaic{gap:10px 8px}
-  .mosaic img{aspect-ratio:10/10.6;object-position:50% 26%;border-radius:10px}
-  .mosaic .cap{font-size:12px;padding-top:5px;letter-spacing:0}
-  .mosaic .cap i{display:none}
+  .mosaic .cap{padding:22px 4px 6px}
   .verse blockquote{padding:18px 24px;gap:8px}
   .verse p{font-size:18px}
   .verse cite{font-size:12px}
