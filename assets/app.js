@@ -19,7 +19,7 @@
   function setTheme(t, save) {
     document.documentElement.setAttribute('data-theme', t);
     var b = document.querySelector('.tg');
-    if (b) { var l = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; b.setAttribute('aria-label', l); b.title = l; }
+    if (b) { var l = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; b.setAttribute('aria-label', l); b.title = l; var tl = b.querySelector('.tgl'); if (tl) tl.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; }
     if (save) { try { localStorage.setItem('sgl-theme', t); } catch (e) {} }
   }
   var tg = document.querySelector('.tg');
@@ -30,9 +30,20 @@
     });
   }
 
+  /* ---------- menu (phones): the header links fold into one button in the corner ---------- */
+  (function () {
+    var mb = document.querySelector('.mb'); if (!mb) return;
+    var head = mb.parentNode;
+    function set(open) { head.classList.toggle('open', open); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    mb.addEventListener('click', function (e) { e.stopPropagation(); set(!head.classList.contains('open')); });
+    document.addEventListener('click', function (e) { if (head.classList.contains('open') && !e.target.closest('.nav')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    window.addEventListener('pageshow', function () { set(false); });
+  })();
+
   /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
   (function () {
-    var SEL = '.dv-row,.dv-back,.dv-name.multi,.dv-menu button,.dv-step,.dv-seg button,.dv-today,.brand,.q-who,.q-text,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
+    var SEL = '.mb,.st-b,.st-tabs a,.dv-row,.dv-back,.dv-name.multi,.dv-menu button,.dv-step,.dv-seg button,.dv-today,.brand,.q-who,.q-text,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
     function clear(wait) {
       var el = cur; cur = null; if (!el) return;
       clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
@@ -66,7 +77,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301741" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301751" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -208,6 +219,50 @@
     })();
     return;
   }
+  /* ---------- study: every commentary and sermon in the library, by book of the Bible; and the reference shelf ---------- */
+  if (page === 'study') {
+    (function () {
+      var S = window.STUDY, main = document.getElementById('st-main'), tabs = document.getElementById('st-tabs');
+      var NT = 39;
+      function count(i) { return (S.com[i] || []).length + (S.ser[i] || []).length; }
+      function bookBtn(b, i) { return '<a class="st-b" href="#/' + encodeURIComponent(b) + '">' + esc(b) + '</a>'; }
+      function rows(list, sortByAuthor, label) {
+        var l = list.filter(function (r) { return byId[r[0]]; });
+        if (sortByAuthor) l = l.slice().sort(function (x, y) { return byId[x[0]].key.localeCompare(byId[y[0]].key, 'en', { sensitivity: 'base' }) || coll.compare(x[1], y[1]); });
+        return l.map(function (r) {
+          var h = fileRow(byId[r[0]], r[1], r[2], true, true);
+          if (label && /Sermons By TEXT\//.test(r[1])) h = h.replace(/<b>[^<]*<\/b>/, '<b>All sermons on ' + esc(label) + ', collected</b>');
+          return h;
+        }).join('');
+      }
+      function viewBooks() {
+        main.innerHTML = '<h2 class="st-h">Old Testament</h2><div class="st-grid">' + S.books.slice(0, NT).map(function (b, i) { return bookBtn(b, i); }).join('') + '</div>' +
+          '<h2 class="st-h">New Testament</h2><div class="st-grid">' + S.books.slice(NT).map(function (b, i) { return bookBtn(b, i + NT); }).join('') + '</div>';
+      }
+      function viewBook(i) {
+        var c = S.com[i] || [], s = S.ser[i] || [];
+        main.innerHTML = '<div class="st-top"><a class="dv-back" href="#/" aria-label="All books"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><h2 class="st-name">' + esc(S.books[i]) + '</h2></div>' +
+          (c.length ? '<div class="grp">Commentaries · ' + c.length + '</div><div class="st-rows">' + rows(c, true) + '</div>' : '') +
+          (s.length ? '<div class="grp">Sermons · ' + s.length + '</div><div class="st-rows">' + rows(s, false, S.books[i]) + '</div>' : '');
+      }
+      function viewRef() {
+        var groups = [], by = {};
+        S.ref.forEach(function (r) { if (!by[r[0]]) { by[r[0]] = []; groups.push(r[0]); } by[r[0]].push([r[1], r[2], r[3]]); });
+        main.innerHTML = groups.map(function (g) { return '<div class="grp">' + esc(g) + '</div><div class="st-rows">' + rows(by[g], g !== 'Bibles') + '</div>'; }).join('');
+      }
+      function route() {
+        var h = location.hash, isRef = h === '#ref', i = -1;
+        if (h.indexOf('#/') === 0 && h.length > 2) { try { i = S.books.indexOf(decodeURIComponent(h.slice(2))); } catch (e) {} }
+        Array.prototype.forEach.call(tabs.children, function (t) { var on = (t.getAttribute('data-t') === 'r') === isRef; if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+        tabs.hidden = i >= 0;
+        if (isRef) viewRef(); else if (i >= 0) viewBook(i); else viewBooks();
+        (document.documentElement.classList.contains('installed') ? document.body : window).scrollTo(0, 0);
+      }
+      window.addEventListener('hashchange', route);
+      route();
+    })();
+    return;
+  }
   /* ---------- devotional: the day's reading, taken word for word from the book in the library ---------- */
   if (page === 'devotional') {
     (function () {
@@ -222,7 +277,7 @@
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611301741', cache = {}, byKey = {};
+      var V = '202611301751', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
       var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), nameBtn = el('dv-name'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
