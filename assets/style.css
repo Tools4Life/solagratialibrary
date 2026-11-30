@@ -51,8 +51,9 @@ h1,h2,h3,p{margin:0}
 .mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;filter:grayscale(1) contrast(1.05);transition:filter .25s ease,transform .25s ease}
 .mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{filter:none;transform:scale(1.05)}
 .mosaic a:hover,.mosaic a:focus-visible,.mosaic a.tap{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
-.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 6px 8px;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
-.mosaic .cap i{font-style:normal;font-weight:500}
+.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 6px 8px;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82));opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.mosaic .cap i{font-style:normal;font-weight:700}
+.mosaic a:hover .cap,.mosaic a:focus-visible .cap,.mosaic a.tap .cap{opacity:1;transform:none}
 a,button,summary{-webkit-tap-highlight-color:transparent}
 .au.tap img,.au.tap .mono{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .au.tap span,.nav a.tap,.tg.tap,.crumb a.tap,.letters button.tap{color:var(--acc)}
@@ -203,7 +204,6 @@ html.installed .a2hs{display:none}
   .mosaic{gap:8px}
   .mosaic img{aspect-ratio:10/12;object-position:50% 30%}
   .mosaic .cap{font-size:11px;padding:18px 4px 6px}
-  .mosaic .cap i{display:none}
   .verse blockquote{padding:20px 24px;gap:10px}
   .verse p{font-size:18px}
   .verse cite{font-size:12px}
