@@ -119,9 +119,14 @@ html.installed body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch
 html.installed .a2hs{display:none}
 
 /* library */
-.lib-top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 24px;border-bottom:1px solid var(--line)}
-.lib-bar{padding:0 24px 12px;border-bottom:1px solid var(--line)}
-.lib-bar form{max-width:560px;display:flex}
+.lib-top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 24px}
+.lib-bar{display:flex;align-items:center;gap:12px;padding:0 24px 12px;border-bottom:1px solid var(--line)}
+.vt{flex:none;width:44px;height:44px;margin-left:auto;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line2);background:var(--field);color:var(--fg);cursor:pointer;transition:color .15s ease,border-color .15s ease}
+.vt:hover,.vt.tap{color:var(--acc);border-color:var(--acc)}
+.vt[hidden]{display:none}
+.lib.root .side{display:none}
+.lib.root .main{border-left:0;max-width:1184px;margin:0 auto}
+.lib-bar form{flex:1;max-width:560px;display:flex}
 .lib-bar input{flex:1;min-width:0;height:44px;border:1px solid var(--line2);border-radius:999px;background:var(--field);color:var(--fg);padding:0 20px;font:500 15px Manrope,system-ui,sans-serif}
 .lib-bar input:focus{outline:none;border-color:var(--acc)}
 .lib{display:flex;align-items:flex-start}
@@ -198,6 +203,7 @@ html.installed .a2hs{display:none}
   .lib-top{padding:12px 20px 8px}
   .lib-bar{padding:0 20px 12px}
   .lib-bar form{max-width:none}
+  .main .faces{padding:8px 12px 0}
   .main{border-left:0;padding:8px 0 40px;gap:14px}
   .crumb,.strip,.count{padding:0 20px}
   .strip img,.strip .mono{width:56px;height:56px}
