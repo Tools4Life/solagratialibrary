@@ -221,9 +221,9 @@ html.installed .a2hs{display:none}
 /* phones: header, headline, the twelve portraits and the verse all fit on the first screen */
 @media (max-width:600px){
   .quote{position:relative;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding-top:18px;padding-bottom:18px;align-items:start}
-  .quote blockquote{justify-content:space-between;gap:10px}
+  .quote blockquote{justify-content:flex-start;gap:10px}
   .q-who img,.q-who .mono{width:56px;height:56px}
-  .quote p{font-size:15.5px;line-height:1.38}
+  .quote p{font-size:17px;line-height:1.38}
   .quote footer{flex-direction:column;gap:1px;font-size:13px;padding-right:88px;min-height:36px;justify-content:center}
   .q-nav{position:absolute;right:20px;bottom:18px;gap:8px}
   .q-nav button{width:36px;height:36px}
