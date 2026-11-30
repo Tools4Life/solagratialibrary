@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301706" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301710" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -188,7 +188,7 @@
       function show() {
         var q = list[i], a = byId[q[0]], to = 'library.html?hl=' + encodeURIComponent(q[1]) + '#/' + [a.id].concat(q[1].split('/').slice(0, -1)).map(encodeURIComponent).join('/');
         box.innerHTML = '<a class="q-who" href="' + to + '" aria-label="' + esc(a.name) + ', see this book">' + portrait(a) + '</a>' +
-          '<blockquote>' + (q[3] ? '<p role="button" tabindex="0" aria-expanded="false" title="Tap for a note">\u201c' + esc(q[2]) + '\u201d<span class="q-mark" aria-label="has a note">?</span></p><p class="q-note" hidden>' + esc(q[3]) + '</p>' : '<p>\u201c' + esc(q[2]) + '\u201d</p>') + '<footer><a href="' + to + '">' + esc(a.name) + '</a><span>' + esc(fileTitle(q[1].split('/').pop(), a)) + '</span></footer></blockquote>' +
+          '<blockquote>' + (q[3] ? '<p role="button" tabindex="0" aria-expanded="false" title="Tap for a note">\u201c' + esc(q[2]) + '\u201d<sup class="q-mark" aria-label="has a note">\u2020</sup></p><p class="q-note" hidden>' + esc(q[3]) + '</p>' : '<p>\u201c' + esc(q[2]) + '\u201d</p>') + '<footer><a href="' + to + '">' + esc(a.name) + '</a><span>' + esc(fileTitle(q[1].split('/').pop(), a)) + '</span></footer></blockquote>' +
           '<div class="q-nav"><button type="button" data-d="-1" aria-label="Previous quotation">' + chev(-1) + '</button><button type="button" data-d="1" aria-label="Next quotation">' + chev(1) + '</button></div>';
       }
       function toggleNote() {
