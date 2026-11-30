@@ -76,7 +76,9 @@
   var page = document.body.getAttribute('data-page');
   if (page === 'home') {
     var HERO = ['Charles Spurgeon', 'John Calvin', 'John Bunyan', 'John Gill', 'Matthew Henry', 'Thomas Watson', 'Richard Baxter', 'Stephen Charnock', 'Thomas Boston', 'Isaac Watts', 'Horatius Bonar', 'J. C. Philpot'];
-    var FACES = HERO.concat(['David Brainerd', 'William Carey', 'Robert Hawker', 'William Huntington', 'Octavius Winslow', 'Thomas Bradbury', 'Loraine Boettner', 'Henry Mahan', 'Don Fortner']);
+    var FACES = ['Charles Spurgeon', 'John Calvin', 'Martin Luther', 'John Bunyan', 'John Gill', 'Matthew Henry', 'Thomas Watson', 'Richard Baxter', 'Stephen Charnock', 'Thomas Boston', 'Isaac Watts', 'Horatius Bonar', 'J. C. Philpot', 'David Brainerd', 'William Carey', 'Robert Hawker', 'William Huntington', 'Octavius Winslow', 'Thomas Bradbury', 'Loraine Boettner', 'Henry Mahan', 'Don Fortner'];
+    A.forEach(function (a) { if (a.img && FACES.indexOf(a.id) < 0) FACES.push(a.id); });
+    FACES = FACES.filter(function (id) { return byId[id] && byId[id].img; });
     document.getElementById('mosaic').innerHTML = HERO.map(function (id) {
       var a = byId[id]; return a ? '<a href="' + libHref([a.id]) + '" aria-label="' + esc(a.name) + '"><img src="assets/portraits/' + a.img + '.png" alt="" loading="eager"></a>' : '';
     }).join('');
