@@ -39,9 +39,24 @@ h1,h2,h3,p{margin:0}
 .lead{font-size:19px;line-height:1.55;color:var(--mut);max-width:520px}
 .hero .pill{max-width:520px}
 .mosaic{flex:0 1 440px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mosaic a{display:block;border-radius:12px;overflow:hidden}
+.mosaic a{position:relative;display:block;border-radius:12px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
 .mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;filter:grayscale(1) contrast(1.05);transition:filter .25s ease,transform .25s ease}
-.mosaic a:hover img,.mosaic a:focus-visible img{filter:none;transform:scale(1.05)}
+.mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{filter:none;transform:scale(1.05)}
+.mosaic a:hover,.mosaic a:focus-visible,.mosaic a.tap{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
+.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:20px 6px 8px;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.8));opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.mosaic a:hover .cap,.mosaic a:focus-visible .cap,.mosaic a.tap .cap{opacity:1;transform:none}
+a,button,summary{-webkit-tap-highlight-color:transparent}
+.au.tap img,.au.tap .mono{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
+.au.tap span,.nav a.tap,.tg.tap,.crumb a.tap,.letters a.tap{color:var(--acc)}
+.row.tap{color:var(--acc);border-top-color:var(--acc)}
+.btn{transition:transform .15s ease,background .15s ease}
+.btn.tap{transform:scale(.97);background:#FFD27A}
+.fr.tap{background:var(--card)}
+.fr.tap .dl{color:var(--acc)}
+.fr.tap .ico{transform:scale(1.12)}
+.ico{transition:transform .15s ease}
+.plink.tap img,.plink.tap .mono{border-color:var(--acc);transform:scale(1.05)}
+.info.tap{color:var(--acc);background:var(--card)}
 
 .verse{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .verse blockquote{max-width:900px;margin:0 auto;padding:56px 32px;display:flex;flex-direction:column;gap:16px;text-align:center}

@@ -19,6 +19,27 @@
     });
   }
 
+  /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
+  (function () {
+    var SEL = '.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.letters a', cur = null, sx = 0, sy = 0, t = 0;
+    function clear(wait) {
+      var el = cur; cur = null; if (!el) return;
+      clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
+    }
+    document.addEventListener('touchstart', function (e) {
+      var el = e.target.closest ? e.target.closest(SEL) : null;
+      if (cur && cur !== el) { cur.classList.remove('tap'); cur = null; }
+      if (!el) return;
+      cur = el; sx = e.touches[0].clientX; sy = e.touches[0].clientY; el.classList.add('tap');
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (cur && (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10)) clear(0);
+    }, { passive: true });
+    document.addEventListener('touchend', function () { clear(220); }, { passive: true });
+    document.addEventListener('touchcancel', function () { clear(0); }, { passive: true });
+    window.addEventListener('pageshow', function () { Array.prototype.forEach.call(document.querySelectorAll('.tap'), function (el) { el.classList.remove('tap'); }); });
+  })();
+
   /* ---------- add-to-home-screen hint (iPhone and iPad, not yet installed) ---------- */
   (function () {
     var el = document.getElementById('a2hs'); if (!el) return;
@@ -34,7 +55,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png?v=202611301416" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + '.png?v=202611301419" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -85,7 +106,7 @@
     A.forEach(function (a) { if (a.img && FACES.indexOf(a.id) < 0) FACES.push(a.id); });
     FACES = FACES.filter(function (id) { return byId[id] && byId[id].img; });
     document.getElementById('mosaic').innerHTML = HERO.map(function (id) {
-      var a = byId[id]; return a ? '<a href="' + libHref([a.id]) + '" aria-label="' + esc(a.name) + '"><img src="assets/portraits/' + a.img + '.png" alt="" loading="eager"></a>' : '';
+      var a = byId[id]; return a ? '<a href="' + libHref([a.id]) + '" aria-label="' + esc(a.name) + '"><img src="assets/portraits/' + a.img + '.png" alt="" loading="eager"><span class="cap" aria-hidden="true">' + esc(a.name) + '</span></a>' : '';
     }).join('');
     document.getElementById('faces').innerHTML = FACES.map(function (id) {
       var a = byId[id]; return a ? '<a class="au" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + esc(a.name) + '</span></a>' : '';
