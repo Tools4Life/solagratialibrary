@@ -40,7 +40,7 @@ h1,h2,h3,p{margin:0}
 .hero .pill{max-width:520px}
 .mosaic{flex:0 1 440px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mosaic a{display:block;border-radius:12px;overflow:hidden}
-.mosaic img{width:100%;aspect-ratio:101/132;object-fit:cover;object-position:top;filter:grayscale(1) contrast(1.05);transition:filter .25s ease,transform .25s ease}
+.mosaic img{width:100%;aspect-ratio:10/13;object-fit:cover;object-position:center;filter:grayscale(1) contrast(1.05);transition:filter .25s ease,transform .25s ease}
 .mosaic a:hover img,.mosaic a:focus-visible img{filter:none;transform:scale(1.05)}
 
 .verse{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -56,7 +56,7 @@ h1,h2,h3,p{margin:0}
 .faces{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:24px 12px}
 .au{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--fg);text-align:center}
 .au img,.au .mono{width:88px;height:88px;border-radius:50%;border:2px solid var(--line2);background:var(--field);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.au img{object-fit:cover;object-position:top}
+.au img{object-fit:cover;object-position:50% 25%}
 .au span{font-weight:600;font-size:13px;line-height:1.3;transition:color .18s ease}
 .au:hover img,.au:focus-visible img{transform:scale(1.1);border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
 .au:hover span,.au:focus-visible span{color:var(--acc)}
@@ -83,8 +83,8 @@ h1,h2,h3,p{margin:0}
 .a2hs summary::-webkit-details-marker{display:none}
 .a2hs summary:hover{color:var(--acc)}
 .a2hs ol{margin:4px 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
-@media (display-mode:standalone){.top,.lib-top{padding-top:68px}.a2hs{display:none}}
-html.installed .top,html.installed .lib-top{padding-top:68px}
+@media (display-mode:standalone){.top,.lib-top{padding-top:36px}.a2hs{display:none}}
+html.installed .top,html.installed .lib-top{padding-top:36px}
 html.installed .a2hs{display:none}
 
 /* library */
@@ -110,7 +110,7 @@ html.installed .a2hs{display:none}
 .crumb i{font-style:normal;color:var(--mut3)}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px}
 .strip img,.strip .mono{width:64px;height:64px;border-radius:50%;border:2px solid var(--line2);flex:none}
-.strip img{object-fit:cover;object-position:top}
+.strip img{object-fit:cover;object-position:50% 25%}
 .mono{display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--acc);font-weight:800;font-size:22px;letter-spacing:-.02em}
 .strip-t{flex:1 1 260px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .strip h1{font-weight:800;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1}
