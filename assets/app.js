@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301531" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301535" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -169,8 +169,7 @@
   function rank(a) { var i = PRI.indexOf(a.id); return i < 0 ? 999 : i; }
   A.forEach(function (a) { if (a.img && FACES.indexOf(a.id) < 0) FACES.push(a.id); });
   FACES = FACES.filter(function (id) { return byId[id] && byId[id].img; });
-  var BOOK = '<span class="mono" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 20 20" fill="none"><path d="M10 5.2C8.4 4 6.300 3.600 3.500 3.750v11C6.300 14.600 8.400 15 10 16.200m0-11c1.600-1.200 3.700-1.600 6.500-1.450v11c-2.800-.15-4.900.25-6.500 1.450m0-11v11" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>';
-  function face(a) { return '<a class="au" href="' + libHref([a.id]) + '">' + (a.ref ? BOOK : portrait(a)) + '<span>' + (a.sur ? '<i>' + esc(a.given) + '</i> ' + esc(a.sur) : esc(a.name)) + '</span></a>'; }
+  function face(a) { return '<a class="au" href="' + libHref([a.id]) + '">' + portrait(a) + '<span>' + (a.sur ? '<i>' + esc(a.given) + '</i> ' + esc(a.sur) : esc(a.name)) + '</span></a>'; }
 
   /* ---------- home ---------- */
   if (page === 'home') {
@@ -245,13 +244,13 @@
     if (VIEW === 'list') {
       main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + people.map(authorRow).join('') +
         (refs.length ? '<div class="grp">Bibles and reference</div>' + refs.map(authorRow).join('') : '') + '</div>';
-    } else if (LETTER) main.innerHTML = '<div class="faces">' + people.map(face).join('') + '</div>';
-    else {
-      // everyone at once: authors with portraits, then the rest, then the works that are not by one author
+    } else {
+      // portraits only for the authors we have pictures of; everyone else is a plain name, with no placeholder circle
       var pics = people.filter(function (a) { return a.img; }), rest = people.filter(function (a) { return !a.img; });
-      main.innerHTML = '<div class="faces">' + pics.map(face).join('') + '</div>' +
-        (rest.length ? '<h2 class="grp2">More authors</h2><div class="faces">' + rest.map(face).join('') + '</div>' : '') +
-        (refs.length ? '<h2 class="grp2">Bibles and reference</h2><div class="faces">' + refs.map(face).join('') + '</div>' : '');
+      var names = function (l) { return '<div class="names">' + l.map(function (a) { return '<a class="row" href="' + libHref([a.id]) + '">' + esc(a.lf) + '</a>'; }).join('') + '</div>'; };
+      main.innerHTML = (pics.length ? '<div class="faces">' + pics.map(face).join('') + '</div>' : '') +
+        (rest.length ? (LETTER ? '' : '<h2 class="grp2">More authors</h2>') + names(rest) : '') +
+        (refs.length ? '<h2 class="grp2">Bibles and reference</h2>' + names(refs) : '');
     }
   }
   function viewSearch(q) {

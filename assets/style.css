@@ -213,6 +213,7 @@ html.installed .a2hs{display:none}
   .lib.root .tbl-h+.fr{border-top:0}
   .lib.root .main .faces{padding-top:16px}
   .grp2{margin:8px 20px 0;padding-top:20px}
+  .main .names{padding:0 20px}
   .main .faces{padding:8px 12px 0}
   .main{border-left:0;padding:8px 0 40px;gap:14px}
   .crumb,.strip,.count{padding:0 20px}
