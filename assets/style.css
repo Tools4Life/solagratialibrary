@@ -218,13 +218,12 @@ html.installed .a2hs{display:none}
 }
 /* phones: header, headline, the twelve portraits and the verse all fit on the first screen */
 @media (max-width:600px){
-  .quote{grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding-top:16px;padding-bottom:16px;align-items:start}
-  .quote blockquote{justify-content:flex-start;gap:8px}
+  .quote{position:relative;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding-top:18px;padding-bottom:18px;align-items:start}
+  .quote blockquote{justify-content:space-between;gap:10px}
   .q-who img,.q-who .mono{width:56px;height:56px}
   .quote p{font-size:15.5px;line-height:1.38}
-  .quote footer{font-size:13px}
-  .q-nav{grid-column:1;grid-row:1;align-self:end;flex-direction:column;gap:6px;align-items:center}
-  .q-who{grid-column:1;grid-row:1;align-self:start}
+  .quote footer{flex-direction:column;gap:1px;font-size:13px;padding-right:88px;min-height:36px;justify-content:center}
+  .q-nav{position:absolute;right:20px;bottom:18px;gap:8px}
   .q-nav button{width:36px;height:36px}
   .mosaic img{aspect-ratio:10/12}
   .why{padding-top:24px;padding-bottom:28px}
