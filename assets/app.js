@@ -19,6 +19,15 @@
     });
   }
 
+  /* ---------- add-to-home-screen hint (iPhone and iPad, not yet installed) ---------- */
+  (function () {
+    var el = document.getElementById('a2hs'); if (!el) return;
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var installed = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (ios && !installed) el.hidden = false;
+  })();
+
   /* ---------- helpers ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
