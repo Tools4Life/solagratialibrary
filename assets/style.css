@@ -20,7 +20,12 @@ h1,h2,h3,p{margin:0}
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;font-size:15px;font-weight:500}
 .nav a{color:var(--mut2);display:inline-flex;align-items:center;min-height:44px}
 .nav a:hover{color:var(--acc)}
-.nav a.hl{color:var(--acc)}
+.nav a[aria-current]{color:var(--acc);font-weight:700}
+.pg{padding-top:40px;min-height:60vh}
+.pg h1{font-weight:800;font-size:clamp(30px,4vw,44px);letter-spacing:-.02em}
+.pg .pill{max-width:640px}
+.pg .count{padding:0}
+#results{margin:0 -12px}
 .tg{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mut3);cursor:pointer;transition:color .15s ease;margin-left:-12px}
 .tg:hover{color:var(--acc)}
 
