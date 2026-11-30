@@ -32,7 +32,7 @@
 
   /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
   (function () {
-    var SEL = '.brand,.q-who,.q-text,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
+    var SEL = '.dv-book,.dv-step,.dv-seg button,.dv-today,.brand,.q-who,.q-text,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
     function clear(wait) {
       var el = cur; cur = null; if (!el) return;
       clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301713" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301725" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -205,6 +205,97 @@
       var timer = null;
       function arm() { clearInterval(timer); timer = setInterval(function () { if (document.hidden) return; i = (i + 1) % list.length; show(); }, 20000); }
       show(); arm();
+    })();
+    return;
+  }
+  /* ---------- devotional: the day's reading, taken word for word from the book in the library ---------- */
+  if (page === 'devotional') {
+    (function () {
+      var BOOKS = [
+        { k: 'me', a: 'Charles Spurgeon', t: 'Morning and Evening', f: ['CHS_Morning and Evening Daily Readings.PDF'], two: 1 },
+        { k: 'fc', a: 'Charles Spurgeon', t: 'Faith’s Checkbook', f: ['CHS_Faiths Checkbook.PDF'] },
+        { k: 'hawker', a: 'Robert Hawker', t: 'The Poor Man’s Morning and Evening Portions', s: 'Poor Man’s Portions', f: ['RH_Poor Man\'s Morning and Evening.pdf'], two: 1, nofeb29: 1 },
+        { k: 'wm', a: 'Octavius Winslow', t: 'Morning Thoughts', f: ['OW_Morning Thoughts.pdf'] },
+        { k: 'we', a: 'Octavius Winslow', t: 'Evening Thoughts', f: ['OW_Evening Thoughts.pdf'] },
+        { k: 'pdw', a: 'J. C. Philpot', t: 'Daily Words for Zion’s Wayfarers', s: 'Daily Words', f: ['JCP Daily Words for Zions Wayfarers.pdf'] },
+        { k: 'pes', a: 'J. C. Philpot', t: 'Ears from Harvested Sheaves', s: 'Harvested Sheaves', f: ['JCP Ears From Harvested Sheaves or Daily Portions.pdf'] },
+        { k: 'mason', a: 'William Mason', t: 'A Spiritual Treasury', s: 'Spiritual Treasury', f: ['WM_Spiritual Treasury Vol 1.pdf', 'WM_Spiritual Treasury Vol 2.pdf'], two: 1 }
+      ].filter(function (b) { return byId[b.a]; });
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var V = '202611301725', cache = {};
+      var el = function (id) { return document.getElementById(id); };
+      var booksEl = el('dv-books'), read = el('dv-read'), seg = el('dv-seg'), pick = el('dv-pick'), todayBtn = el('dv-today');
+      function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+      function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+      var day = today(), book = null, slot = new Date().getHours() < 15 ? 'm' : 'e';
+      try { var saved = localStorage.getItem('sgl-devo'); BOOKS.forEach(function (b) { if (b.k === saved) book = b; }); } catch (e) {}
+      if (location.hash.length > 1) BOOKS.forEach(function (b) { if (b.k === location.hash.slice(1)) book = b; });
+      book = book || BOOKS[0];
+
+      booksEl.innerHTML = BOOKS.map(function (b) {
+        var a = byId[b.a];
+        return '<button type="button" class="dv-book" data-k="' + b.k + '">' + portrait(a) + '<span><b>' + esc(b.s || b.t) + '</b><i>' + esc(a.sur || a.name) + '</i></span></button>';
+      }).join('');
+      function src(b) {
+        var rel = b.f.length > 1 && slot === 'e' ? b.f[1] : b.f[0], a = byId[b.a];
+        return 'library.html?hl=' + encodeURIComponent(rel) + '#/' + [a.id].concat(rel.split('/').slice(0, -1)).map(encodeURIComponent).join('/');
+      }
+      function load(b, mo) {
+        var key = b.k + '/' + mo;
+        if (cache[key]) return Promise.resolve(cache[key]);
+        return fetch('devo/' + key + '.json?v=' + V).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { cache[key] = j; return j; });
+      }
+      function para(p, i) {
+        if (p.indexOf('\n') >= 0) return '<p class="dv-verse">' + p.split('\n').map(esc).join('<br>') + '</p>';
+        return '<p' + (i === 0 && p.split(' ').length < 90 ? ' class="dv-text"' : '') + '>' + esc(p) + '</p>';
+      }
+      var seq = 0;
+      function render(keepScroll) {
+        var mine = ++seq, mo = ('0' + (day.getMonth() + 1)).slice(-2), dd = ('0' + day.getDate()).slice(-2);
+        var isToday = iso(day) === iso(today());
+        el('dv-label').textContent = (isToday ? 'Today, ' : DAYS[day.getDay()] + ', ') + MONTHS[day.getMonth()] + ' ' + day.getDate();
+        pick.value = iso(day);
+        todayBtn.hidden = isToday;
+        Array.prototype.forEach.call(booksEl.children, function (c) { var on = c.getAttribute('data-k') === book.k; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        seg.hidden = !book.two;
+        Array.prototype.forEach.call(seg.children, function (c) { var on = c.getAttribute('data-s') === slot; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        var a = byId[book.a], foot = '<footer class="dv-src"><a href="' + src(book) + '">' + esc(book.t) + '</a><span>' + esc(a.name) + '</span></footer>';
+        if (book.nofeb29 && mo === '02' && dd === '29') {
+          read.innerHTML = '<p class="dv-none">' + esc(book.t) + ' has no reading for February 29. It goes from February 28 to March 1.</p>' + foot; return;
+        }
+        load(book, mo).then(function (m) {
+          if (mine !== seq) return;
+          var e = m[mo + '-' + dd + (book.two ? slot : '')];
+          if (!e) { read.innerHTML = '<p class="dv-none">No reading found for this day.</p>' + foot; return; }
+          read.innerHTML = (e.t ? '<h2 class="dv-title">' + esc(e.t) + '</h2>' : '') + e.p.map(para).join('') + foot;
+          if (!keepScroll) { var top = document.querySelector('.dv-bar').getBoundingClientRect().top; if (top < 0) (document.documentElement.classList.contains('installed') ? document.body : window).scrollBy(0, top - 8); }
+        }).catch(function () { if (mine === seq) read.innerHTML = '<p class="dv-none">This reading could not be loaded. Check your connection and try again.</p>'; });
+      }
+      function move(n) { day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + n); render(); }
+      booksEl.addEventListener('click', function (e) {
+        var c = e.target.closest('.dv-book'); if (!c) return;
+        BOOKS.forEach(function (b) { if (b.k === c.getAttribute('data-k')) book = b; });
+        try { localStorage.setItem('sgl-devo', book.k); } catch (er) {}
+        history.replaceState(null, '', '#' + book.k);
+        render();
+      });
+      seg.addEventListener('click', function (e) { var c = e.target.closest('button'); if (!c) return; slot = c.getAttribute('data-s'); render(); });
+      el('dv-prev').addEventListener('click', function () { move(-1); });
+      el('dv-next').addEventListener('click', function () { move(1); });
+      todayBtn.addEventListener('click', function () { day = today(); render(); });
+      pick.addEventListener('change', function () { var p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(pick.value); if (p) { day = new Date(+p[1], +p[2] - 1, +p[3]); render(); } });
+      /* swipe the reading sideways to go to the next or previous day */
+      var sx = null, sy = 0;
+      read.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      read.addEventListener('touchend', function (e) {
+        if (sx === null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+        if (Math.abs(dx) > 70 && Math.abs(dy) < 40) move(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      /* the selected book's chip stays in view */
+      var on = booksEl.querySelector('[data-k="' + book.k + '"]');
+      render(true);
+      if (on && on.scrollIntoView) setTimeout(function () { var r = on.getBoundingClientRect(), p = booksEl.getBoundingClientRect(); if (r.right > p.right || r.left < p.left) booksEl.scrollLeft += r.left - p.left - 20; }, 0);
     })();
     return;
   }
