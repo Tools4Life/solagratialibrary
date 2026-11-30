@@ -32,7 +32,7 @@
 
   /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
   (function () {
-    var SEL = '.brand,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
+    var SEL = '.brand,.q-who,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
     function clear(wait) {
       var el = cur; cur = null; if (!el) return;
       clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301614" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301618" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -178,6 +178,31 @@
     document.getElementById('mosaic').innerHTML = HERO.map(function (id) {
       var a = byId[id]; return a ? '<a href="' + libHref([a.id]) + '" aria-label="' + esc(a.name) + '"><img src="assets/portraits/' + a.img + '.png" alt="" loading="eager"><span class="cap" aria-hidden="true">' + (a.sur ? '<i>' + esc(a.given) + ' </i>' + esc(a.sur) : esc(a.name)) + '</span></a>' : '';
     }).join('');
+    /* one quotation at a time, each taken word for word from a book in the library */
+    var QUOTES = [["Charles Spurgeon", "All of Grace", "Because you own yourself to be a sinner I would encourage you to believe that grace is ordained for such as you are."], ["Thomas Watson", "A Divine Cordial", "He that loves God will have nothing to do with sin, unless to give battle to it."], ["J. C. Ryle", "The Gospel of John", "Even the best of Christians have many bitter cups to drink between grace and glory."], ["George Whitefield", "Selected Sermons", "Christ himself was born there, and his sovereign grace can reach and overcome the worst of people, in the very worst of places."], ["John Newton", "Messiah", "But grace proceeds to reveal the Saviour and Friend of sinners, and to encourage our application to Him."], ["Martin Luther", "Sermons, Vol 1", "Not all mangers have Christ neither do all sermons teach the true faith."], ["John Calvin", "Psalms, Vol 1", "And, doubtless, it is the property of faith always to look to God, even in the most trying circumstances, and patiently to wait for the aid which he has promised."], ["John Bunyan", "The Works of John Bunyan, Vol 1", "We are justified freely by the grace of God, through the redemption that is in the blood of Christ."], ["Richard Baxter", "The Reformed Pastor", "Take heed to yourselves, lest you perish, while you call upon others to take heed of perishing; and lest you famish yourselves while you prepare food for them."]];
+    (function () {
+      var box = document.getElementById('quote'); if (!box) return;
+      var list = QUOTES.filter(function (q) { return byId[q[0]]; }); if (!list.length) return;
+      var i = Math.floor(Math.random() * list.length);
+      var chev = function (d) { return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="' + (d < 0 ? 'M11 3.5 5.5 9l5.5 5.5' : 'M7 3.5 12.5 9 7 14.5') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+      function show() {
+        var q = list[i], a = byId[q[0]];
+        box.innerHTML = '<a class="q-who" href="' + libHref([a.id]) + '" aria-label="' + esc(a.name) + ', see his books">' + portrait(a) + '</a>' +
+          '<blockquote><p>\u201c' + esc(q[2]) + '\u201d</p><footer><a href="' + libHref([a.id]) + '">' + esc(a.name) + '</a><span>' + esc(q[1]) + '</span></footer></blockquote>' +
+          '<div class="q-nav"><button type="button" data-d="-1" aria-label="Previous quotation">' + chev(-1) + '</button><button type="button" data-d="1" aria-label="Next quotation">' + chev(1) + '</button></div>';
+      }
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+        i = (i + (+b.getAttribute('data-d')) + list.length) % list.length; show();
+      });
+      var sx = null;
+      box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', function (e) {
+        if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); }
+      }, { passive: true });
+      show();
+    })();
     return;
   }
   if (page !== 'library') return;
