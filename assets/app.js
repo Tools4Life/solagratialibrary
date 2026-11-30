@@ -43,7 +43,7 @@
 
   /* ---------- touch press feedback: phones have no hover, so a finger down gets the same lift ---------- */
   (function () {
-    var SEL = '.mb,.st-b,.st-tabs a,.dv-row,.dv-back,.dv-name.multi,.dv-menu button,.dv-step,.dv-seg button,.dv-today,.brand,.q-who,.q-text,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
+    var SEL = '.mb,.st-b,.st-tabs a,.st-sw button,.dv-row,.dv-back,.dv-name.multi,.dv-menu button,.dv-step,.dv-seg button,.dv-today,.brand,.q-who,.q-text,.q-nav button,.mosaic a,.au,.fr,.row,.btn,.plink,.info,.nav a,.tg,.crumb a,.vt,.letters button', cur = null, sx = 0, sy = 0, t = 0;
     function clear(wait) {
       var el = cur; cur = null; if (!el) return;
       clearTimeout(t); t = setTimeout(function () { el.classList.remove('tap'); }, wait);
@@ -77,7 +77,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301754" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301757" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -235,6 +235,20 @@
           return h;
         }).join('');
       }
+      /* one kind of material at a time: a switch across the top, each with its count */
+      var lastPart = '';
+      function parts(list) {
+        var l = list.filter(function (p) { return p[1] > 0; }); if (!l.length) return '';
+        var on = 0; l.forEach(function (p, i) { if (p[0] === lastPart) on = i; });
+        return '<div class="st-tabs st-sw" role="group">' + l.map(function (p, i) { return '<button type="button" data-p="' + i + '"' + (i === on ? ' aria-current="true"' : '') + '>' + p[0] + '<span>' + p[1] + '</span></button>'; }).join('') + '</div>' +
+          l.map(function (p, i) { return '<div class="st-rows" data-panel="' + i + '"' + (i === on ? '' : ' hidden') + '>' + p[2] + '</div>'; }).join('');
+      }
+      main.addEventListener('click', function (e) {
+        var b = e.target.closest('.st-sw button'); if (!b) return;
+        var k = b.getAttribute('data-p'); lastPart = b.firstChild.textContent;
+        Array.prototype.forEach.call(main.querySelectorAll('.st-sw button'), function (x) { if (x === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+        Array.prototype.forEach.call(main.querySelectorAll('[data-panel]'), function (x) { x.hidden = x.getAttribute('data-panel') !== k; });
+      });
       function viewBooks() {
         main.innerHTML = '<h2 class="st-h">Old Testament</h2><div class="st-grid">' + S.books.slice(0, NT).map(function (b, i) { return bookBtn(b, i); }).join('') + '</div>' +
           '<h2 class="st-h">New Testament</h2><div class="st-grid">' + S.books.slice(NT).map(function (b, i) { return bookBtn(b, i + NT); }).join('') + '</div>';
@@ -242,8 +256,7 @@
       function viewBook(i) {
         var c = S.com[i] || [], s = S.ser[i] || [];
         main.innerHTML = '<div class="st-top"><a class="dv-back" href="#/" aria-label="All books"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><h2 class="st-name">' + esc(S.books[i]) + '</h2></div>' +
-          (c.length ? '<div class="grp">Commentaries · ' + c.length + '</div><div class="st-rows">' + rows(c, true) + '</div>' : '') +
-          (s.length ? '<div class="grp">Sermons · ' + s.length + '</div><div class="st-rows">' + rows(s, false, S.books[i]) + '</div>' : '');
+          parts([['Commentaries', c.length, rows(c, true)], ['Sermons', s.length, rows(s, false, S.books[i])]]);
       }
       function viewRef() {
         var groups = [], by = {};
@@ -263,9 +276,7 @@
       function viewTopic(t) {
         var seen = {}, ser = t.ser.filter(function (r) { var a = byId[r[0]]; if (!a) return false; var k = fileTitle(r[1].split('/').pop(), a).replace(/^.*\u00b7 /, '').toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
         main.innerHTML = '<div class="st-top">' + BACK('#topics', 'All topics') + '<h2 class="st-name">' + esc(t.n) + '</h2></div>' +
-          (t.books.length ? '<div class="grp">Whole books \u00b7 ' + t.books.length + '</div><div class="st-rows">' + rows(t.books, true) + '</div>' : '') +
-          (t.ch.length ? '<div class="grp">Chapters \u00b7 ' + t.ch.length + '</div><div class="st-rows">' + t.ch.map(chRow).join('') + '</div>' : '') +
-          (ser.length ? '<div class="grp">Sermons \u00b7 ' + ser.length + '</div><div class="st-rows">' + rows(ser, false) + '</div>' : '');
+          parts([['Books', t.books.length, rows(t.books, true)], ['Chapters', t.ch.length, t.ch.map(chRow).join('')], ['Sermons', ser.length, rows(ser, false)]]);
       }
       function route() {
         var h = location.hash, isRef = h === '#ref', i = -1, topic = null, isTopics = h === '#topics';
@@ -296,7 +307,7 @@
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611301754', cache = {}, byKey = {};
+      var V = '202611301757', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
       var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), nameBtn = el('dv-name'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');

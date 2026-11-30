@@ -365,6 +365,14 @@ html.installed .a2hs{display:none}
 .st-tabs a{padding:10px 0 12px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--mut2);font-weight:600;font-size:15px}
 .st-tabs a:hover,.st-tabs a.tap{color:var(--acc)}
 .st-tabs a[aria-current]{color:var(--acc);border-bottom-color:var(--acc);font-weight:800}
+.st-sw{margin-top:2px}
+.st-sw button{display:inline-flex;align-items:center;gap:8px;padding:10px 0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mut2);font:600 15px Manrope,system-ui,sans-serif;cursor:pointer}
+.st-sw button span{min-width:24px;padding:1px 7px;border-radius:999px;background:var(--card);color:var(--mut3);font-size:12px;font-weight:700;text-align:center}
+.st-sw button:hover,.st-sw button.tap{color:var(--acc)}
+.st-sw button[aria-current]{color:var(--acc);border-bottom-color:var(--acc);font-weight:800}
+.st-sw button[aria-current] span{background:var(--acc);color:var(--bg)}
+.st-rows[hidden]{display:none}
+.st-sw~.st-rows .fr:first-child{border-top:0}
 .st-main{display:flex;flex-direction:column;gap:14px}
 .st-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut3);margin-top:6px}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
