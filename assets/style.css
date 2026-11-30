@@ -52,7 +52,7 @@ h1,h2,h3,p{margin:0}
 .mosaic a:hover img,.mosaic a:focus-visible img,.mosaic a.tap img{transform:scale(1.05)}
 .mosaic a:hover,.mosaic a:focus-visible,.mosaic a.tap{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acc),0 12px 28px color-mix(in srgb,var(--acc) 28%,transparent)}
 /* the name sits on the card itself, along the bottom, held back so the portrait leads; it comes up to full strength on hover or press */
-.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 6px 8px;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.6));opacity:.72;transition:opacity .2s ease;pointer-events:none}
+.mosaic .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 6px 8px;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.01em;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.7));opacity:.92;white-space:nowrap;transition:opacity .2s ease;pointer-events:none}
 .mosaic .cap i{font-style:normal}
 .mosaic a:hover .cap,.mosaic a:focus-visible .cap,.mosaic a.tap .cap{opacity:1}
 a,button,summary{-webkit-tap-highlight-color:transparent}
@@ -203,7 +203,8 @@ html.installed .a2hs{display:none}
   .hero h1{font-size:34px}
   .lead{font-size:15px;line-height:1.45}
   .mosaic{gap:8px}
-  .mosaic .cap{padding:22px 4px 6px}
+  .mosaic .cap{padding:22px 4px 7px;font-size:12px}
+  .mosaic .cap i{display:none}
   .verse blockquote{padding:18px 24px;gap:8px}
   .verse p{font-size:18px}
   .verse cite{font-size:12px}
