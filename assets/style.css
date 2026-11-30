@@ -130,8 +130,6 @@ html.installed .a2hs{display:none}
 .lib-letters button{min-width:40px;height:40px}
 .grp2{margin:28px 0 0;padding-top:36px;border-top:1px solid var(--line2);font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--fg)}
 .grp2+.names{margin-top:-4px}
-.lib.root .side{display:none}
-.lib.root .main{border-left:0;max-width:1184px;margin:0 auto}
 .lib-bar form{flex:1;max-width:560px;display:flex}
 .lib-bar input{flex:1;min-width:0;height:44px;border:1px solid var(--line2);border-radius:999px;background:var(--field);color:var(--fg);padding:0 20px;font:500 15px Manrope,system-ui,sans-serif}
 .lib-bar input:focus{outline:none;border-color:var(--acc)}
@@ -149,7 +147,7 @@ html.installed .a2hs{display:none}
 .fr.zip .nm b{color:var(--mut2)}
 .fr.zip .ty{color:var(--acc)}
 .grp{margin-top:28px;padding:0 12px 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut3)}
-.main{flex:1;min-width:0;padding:24px 32px 64px;border-left:1px solid var(--line);min-height:calc(100vh - 69px);display:flex;flex-direction:column;gap:20px}
+.main{flex:1;min-width:0;max-width:1184px;margin:0 auto;padding:24px 32px 64px;min-height:calc(100vh - 69px);display:flex;flex-direction:column;gap:20px}
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:14px;font-weight:600}
 .crumb a{color:var(--mut3);display:inline-flex;align-items:center;min-height:32px}
 .crumb a:hover{color:var(--acc)}

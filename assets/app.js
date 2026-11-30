@@ -66,7 +66,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301536" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301538" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -183,7 +183,7 @@
   if (page !== 'library') return;
 
   /* ---------- library: one page. Authors as portraits or as folders, a search box, and each author's files ---------- */
-  var lib = document.getElementById('lib'), side = document.getElementById('side'), main = document.getElementById('main');
+  var lib = document.getElementById('lib'), main = document.getElementById('main');
   var qEl = document.getElementById('q'), viewBtn = document.getElementById('view'), lettersEl = document.getElementById('letters'), LETTER = '';
   var VIEW = 'grid'; try { if (localStorage.getItem('sgl-view') === 'list') VIEW = 'list'; } catch (e) {}
   var VI = {
@@ -196,10 +196,6 @@
     viewBtn.setAttribute('aria-label', to === 'list' ? 'Show as folders' : 'Show as portraits');
     viewBtn.setAttribute('title', to === 'list' ? 'Show as folders' : 'Show as portraits');
   }
-  side.innerHTML = A.map(function (a) {
-    return '<a href="' + libHref([a.id]) + '" data-id="' + esc(a.id) + '">' + I.folder + '<span>' + esc(a.lf) + '</span></a>';
-  }).join('');
-
   function crumbs(a, parts) {
     // parents only: the page title already names where you are
     var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="library.html#/">All authors</a>';
@@ -302,7 +298,7 @@
     main.innerHTML = h;
   }
   function route(keepScroll) {
-    var hsh = location.hash || '', cur = null, q = '';
+    var hsh = location.hash || '', q = '';
     if (hsh.indexOf('#q=') === 0) { try { q = decodeURIComponent(hsh.slice(3)); } catch (e) {} }
     var parts = q ? [] : hsh.replace(/^#\/?/, '').split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var a = parts.length ? byId[parts[0]] : null;
@@ -310,13 +306,8 @@
     lib.classList.toggle('root', !a);
     viewBtn.hidden = lettersEl.hidden = !!a || !!q.trim();
     if (q.trim()) viewSearch(q.trim());
-    else if (a) { cur = a.id; viewAuthor(a, parts.slice(1)); }
+    else if (a) viewAuthor(a, parts.slice(1));
     else viewRoot();
-    Array.prototype.forEach.call(side.querySelectorAll('a'), function (el) {
-      var on = el.getAttribute('data-id') === cur;
-      el.classList.toggle('on', on);
-      if (on) { el.setAttribute('aria-current', 'page'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } else el.removeAttribute('aria-current');
-    });
     if (!keepScroll) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
   }
   var timer = 0;
