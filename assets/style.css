@@ -381,6 +381,7 @@ html.installed .a2hs{display:none}
 .st-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut3);margin-top:6px}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .st-b{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;color:var(--fg);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s ease,color .15s ease}
+.st-grid.tp .st-b{white-space:normal;overflow:visible;line-height:1.25;padding:9px 16px;border-radius:14px}
 .st-b:hover,.st-b.tap{border-color:var(--acc);color:var(--acc)}
 .st-note{margin-top:10px;text-align:left}
 .st-top{display:flex;align-items:center;gap:6px;margin-left:-10px}
