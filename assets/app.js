@@ -77,7 +77,7 @@
   function fileUrl(a, rel) { return BASE + enc(a.id + '/' + rel); }
   function libHref(parts) { return 'library.html#/' + parts.map(encodeURIComponent).join('/'); }
   function portrait(a, cls) {
-    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301941" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
+    if (a.img) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/portraits/' + a.img + (a.rd ? '-r' : '') + '.png?v=202611301952" alt="Portrait of ' + esc(a.name) + '" loading="lazy">';
     var ini = a.name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
     var t = (ini[0] ? ini[0][0] : '') + (ini.length > 1 ? ini[ini.length - 1][0] : '');
     return '<span class="mono" aria-hidden="true">' + esc(t.toUpperCase()) + '</span>';
@@ -307,7 +307,7 @@
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611301941', cache = {}, byKey = {};
+      var V = '202611301952', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
       var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), nameBtn = el('dv-name'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
