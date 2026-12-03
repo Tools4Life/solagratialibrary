@@ -401,3 +401,5 @@ html.installed .a2hs{display:none}
 .fr.bad .nm em u{display:inline;color:var(--mut3);font-style:italic}
 .fr.bad .nm em{display:block}
 .fr.bad .sz{font-style:italic}
+/* tablet / iPad desktop mode: when the hero wraps, the portrait grid spans the full width as 6 x 2 */
+@media (min-width:601px) and (max-width:1020px){.mosaic{flex-basis:100%;grid-template-columns:repeat(6,minmax(0,1fr))}}
