@@ -487,7 +487,7 @@ body[data-mode="night"]{background:#0B0C0E}
 #save.on path{fill:currentColor}
 /* save star on file rows */
 .fr .sv{cursor:pointer;color:var(--mut3);border-radius:50%;height:40px}
-.fr .sv:hover{color:var(--acc);background:var(--field)}
+@media (hover:hover){.fr .sv:hover{color:var(--acc);background:var(--field)}}
 .fr .sv.on{color:var(--acc)}
 .fr .sv.on path{fill:currentColor}
 .fr:hover .sv:not(.on){color:var(--mut3)}
@@ -949,3 +949,4 @@ a.sv-showmore{display:inline-block}
 .sv-bar .sv-del.sure{width:auto;padding:6px 12px;border-radius:999px;background:#D9534F;color:#fff;font:600 13px Manrope,system-ui,sans-serif}
 .sv-bar .sv-del.sure:hover{color:#fff}
 #save .i-in{display:none}#save.on .i-add{display:none}#save.on .i-in{display:block}#save.on path{fill:none}
+.fr .sv{width:40px;height:40px;justify-self:center;align-self:center}
