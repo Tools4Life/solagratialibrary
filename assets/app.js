@@ -322,7 +322,7 @@
       return (y.savedAt || y.at || 0) - (x.savedAt || x.at || 0);
     });
     // Finished and History open from the Saved page, with a breadcrumb back
-    function sub(name) { return '<nav class="crumb sv-crumb sv-sub" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i><span>' + name + '</span></nav>'; }
+    function sub(name, n) { return '<nav class="crumb sv-crumb sv-sub" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i><span>' + name + '</span>' + (n ? '<small class="sv-n">' + n + (n === 1 ? ' book' : ' books') + '</small>' : '') + '</nav>'; }
     if (view && view.indexOf('list:') === 0) {
       var L = (R.lists ? R.lists() : []).filter(function (l) { return l.id === view.slice(5); })[0];
       var cr = '<nav class="crumb sv-crumb" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i><a href="library.html#lists">Lists</a><i>/</i>';
@@ -334,7 +334,7 @@
     }
     if (view === 'reading') {
       var rd = hist.filter(function (r) { return !done(r); });
-      return sub('Reading') + (rd.length ? '<div class="hl">' + histHtml(rd) + '</div>' : '<p class="sv-empty">Books you\u2019ve started and not finished show here.</p>');
+      return sub('Reading', rd.length) + (rd.length ? '<div class="hl">' + histHtml(rd) + '</div>' : '<p class="sv-empty">Books you\u2019ve started and not finished show here.</p>');
     }
     if (view === 'lists') {
       var AL = R.lists ? R.lists() : [];
@@ -342,10 +342,10 @@
         (AL.length ? '<div class="ln-l ln-grid">' + AL.map(lrow).join('') + '</div>' : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>';
     }
     if (view === 'history') {
-      return sub('History') + (hist.length ? '<div class="hl">' + histHtml(hist) + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
+      return sub('History', hist.length) + (hist.length ? '<div class="hl">' + histHtml(hist) + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
     }
     if (view === 'completed') {
-      return sub('Finished') + (completed.length ? '<div class="hl">' + histHtml(completed) + '</div>'
+      return sub('Finished', completed.length) + (completed.length ? '<div class="hl">' + histHtml(completed) + '</div>'
           : '<p class="sv-empty">Books you finish, or mark as completed in the reader’s ⋯ menu, will be kept here.</p>');
     }
     // in progress: books you've opened and are partway through, most recent first (saved or not)
@@ -389,7 +389,7 @@
         (LS.length ? '<div class="ln-l">' + LS.slice(0, 4).map(lrow).join('') + '</div>' +
           (LS.length > 4 ? '<a class="sv-showmore" href="library.html#lists">Show all ' + LS.length + ' lists \u203a</a>' : '') : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
       '<nav class="sv-links">' +
-        '<a href="library.html#completed"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Finished' + (completed.length ? ' <small>' + completed.length + '</small>' : '') + '</span>' + chev + '</a>' +
+        '<a href="library.html#completed"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Finished</span>' + chev + '</a>' +
         '<a href="library.html#history"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4.2l2.8 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>History</span>' + chev + '</a>' +
       '</nav>';
   }
