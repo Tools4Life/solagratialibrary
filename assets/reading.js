@@ -96,6 +96,31 @@
       });
       store(d);
     },
+    /* lists: your own groupings, a book can be on several. Kept in the groups map;
+       each list holds items {path: {on, t, a, at}}; books in an old collection count as on it. */
+    lists: function () {
+      var d = load(), g = d.groups;
+      return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) {
+        var it = g[k].items || {}, paths = {};
+        Object.keys(d.saved).forEach(function (p) { if (d.saved[p].g === k && !(it[p] && it[p].on === false)) paths[p] = { t: d.saved[p].t, a: d.saved[p].a, at: d.saved[p].at }; });
+        Object.keys(it).forEach(function (p) { if (it[p].on !== false) paths[p] = it[p]; else delete paths[p]; });
+        var items = Object.keys(paths).map(function (p) { return { path: p, t: paths[p].t, a: paths[p].a, at: paths[p].at || 0 }; }).sort(function (x, y) { return x.at - y.at; });
+        return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, at: g[k].at, created: g[k].c || g[k].at, items: items };
+      }).sort(function (x, y) { return (x.created || 0) - (y.created || 0); });
+    },
+    newList: function (name) {
+      var d = load(), now = Date.now(), id = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+      d.groups[id] = { on: true, name: String(name || '').trim().slice(0, 60) || 'New list', c: now, at: now, items: {} };
+      store(d); return id;
+    },
+    inList: function (id, path) { return R.lists().some(function (l) { return l.id === id && l.items.some(function (x) { return x.path === path; }); }); },
+    setInList: function (id, path, on, info) {
+      var d = load(), g = d.groups[id], now = Date.now(); if (!g) return;
+      g.items = g.items || {};
+      g.items[path] = on ? { on: true, t: (info && info.t) || '', a: (info && info.a) || '', at: now } : { on: false, at: now };
+      if (!on && d.saved[path] && d.saved[path].g === id) { delete d.saved[path].g; d.saved[path].at = now; }
+      g.at = now; store(d);
+    },
     /* stacks: books grouped on the Saved shelf, like folders */
     stacks: function () { var g = load().groups; return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) { return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, o: g[k].o, sh: g[k].sh, at: g[k].at }; }); },
     makeStack: function (a, b) {
