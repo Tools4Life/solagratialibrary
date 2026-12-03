@@ -16,8 +16,8 @@
   var V = '10.12.2';
 
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) { d.saved = d.saved || {}; d.groups = d.groups || {}; return d; } } catch (e) {}
-    return { v: 1, files: {}, saved: {}, groups: {} };
+    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) { d.saved = d.saved || {}; d.groups = d.groups || {}; d.shelves = d.shelves || {}; return d; } } catch (e) {}
+    return { v: 1, files: {}, saved: {}, groups: {}, shelves: {} };
   }
   function store(d, fromCloud) {
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
@@ -61,12 +61,47 @@
       });
       store(d);
     },
+    /* shelves: the Saved page is a set of shelves stacked down the page; books and collections sit on one */
+    shelves: function () {
+      var sh = load().shelves, l = Object.keys(sh).filter(function (k) { return sh[k].on; })
+        .map(function (k) { return { id: k, name: sh[k].name || '', o: sh[k].o || 0 }; })
+        .sort(function (x, y) { return x.o - y.o; });
+      return l.length ? l : [{ id: 'main', name: '', o: 0 }];
+    },
+    addShelf: function () {
+      var d = load(), now = Date.now(), l = R.shelves(), id = 'h' + now.toString(36);
+      if (!d.shelves.main && l[0].id === 'main') d.shelves.main = { on: true, name: '', o: 0, at: now };
+      d.shelves[id] = { on: true, name: '', o: l[l.length - 1].o + 1, at: now };
+      store(d); return id;
+    },
+    renameShelf: function (id, name) {
+      var d = load(), now = Date.now(), h = d.shelves[id] || (id === 'main' ? (d.shelves.main = { on: true, o: 0 }) : null); if (!h) return;
+      h.name = String(name || '').trim().slice(0, 40); h.at = now; store(d);
+    },
+    deleteShelf: function (id) {
+      var d = load(), now = Date.now(), l = R.shelves(); if (l.length < 2) return;
+      var h = d.shelves[id]; if (!h) return; h.on = false; h.at = now;
+      var to = l.filter(function (x) { return x.id !== id; })[0].id;
+      [d.saved, d.groups].forEach(function (m) { Object.keys(m).forEach(function (k) { if (m[k].sh === id) { m[k].sh = to; m[k].at = now; } }); });
+      store(d);
+    },
+    // after a drag: the full contents of each shelf, in order ("stack:<id>" for a collection)
+    arrange: function (layout) {
+      var d = load(), now = Date.now();
+      Object.keys(layout).forEach(function (sh) {
+        layout[sh].forEach(function (k, i) {
+          var x = k.indexOf('stack:') === 0 ? d.groups[k.slice(6)] : d.saved[k];
+          if (x && (x.o !== i || x.sh !== sh)) { x.o = i; x.sh = sh; x.at = now; }
+        });
+      });
+      store(d);
+    },
     /* stacks: books grouped on the Saved shelf, like folders */
-    stacks: function () { var g = load().groups; return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) { return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, o: g[k].o, at: g[k].at }; }); },
+    stacks: function () { var g = load().groups; return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) { return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, o: g[k].o, sh: g[k].sh, at: g[k].at }; }); },
     makeStack: function (a, b) {
       var d = load(), now = Date.now(), id = 's' + now.toString(36), A = d.saved[a], B = d.saved[b]; if (!A || !B) return '';
       var sameAuthor = a.split('/')[0] === b.split('/')[0];
-      d.groups[id] = { on: true, name: sameAuthor ? (B.a || a.split('/')[0]) : 'New collection', o: B.o, at: now };
+      d.groups[id] = { on: true, name: sameAuthor ? (B.a || a.split('/')[0]) : 'New collection', o: B.o, sh: B.sh, at: now };
       A.g = id; A.at = now; B.g = id; B.at = now;
       store(d); return id;
     },
@@ -89,7 +124,7 @@
     saved: function () {
       var d = load(), s = d.saved, f = d.files;
       return Object.keys(s).filter(function (k) { return s[k].on; }).map(function (k) {
-        var r = f[k] || {}; return { path: k, g: s[k].g, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, o: s[k].o, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] };
+        var r = f[k] || {}; return { path: k, g: s[k].g, sh: s[k].sh, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, o: s[k].o, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] };
       }).sort(function (x, y) {
         var xo = typeof x.o === 'number', yo = typeof y.o === 'number';
         if (xo && yo) return x.o - y.o;
@@ -137,7 +172,7 @@
     if (!ref) return;
     clearTimeout(pushT);
     pushT = setTimeout(function () {
-      var d = load(); F.fs.setDoc(ref, { v: 1, files: d.files, saved: d.saved, groups: d.groups, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
+      var d = load(); F.fs.setDoc(ref, { v: 1, files: d.files, saved: d.saved, groups: d.groups, shelves: d.shelves, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
     }, 1200);
   }
 
@@ -162,10 +197,10 @@
         var first = true;
         unsub = F.fs.onSnapshot(ref, function (snap) {
           var sd = snap.exists() ? snap.data() : {}, L = load();
-          var mf = merge(L.files, sd.files || {}), ms = merge(L.saved, sd.saved || {}), mg = merge(L.groups, sd.groups || {});
-          var changed = JSON.stringify([mf, ms, mg]) !== JSON.stringify([L.files, L.saved, L.groups]);
-          var behind = JSON.stringify([mf, ms, mg]) !== JSON.stringify([sd.files || {}, sd.saved || {}, sd.groups || {}]);
-          if (changed) store({ v: 1, files: mf, saved: ms, groups: mg }, true);
+          var mf = merge(L.files, sd.files || {}), ms = merge(L.saved, sd.saved || {}), mg = merge(L.groups, sd.groups || {}), mh = merge(L.shelves, sd.shelves || {});
+          var changed = JSON.stringify([mf, ms, mg, mh]) !== JSON.stringify([L.files, L.saved, L.groups, L.shelves]);
+          var behind = JSON.stringify([mf, ms, mg, mh]) !== JSON.stringify([sd.files || {}, sd.saved || {}, sd.groups || {}, sd.shelves || {}]);
+          if (changed) store({ v: 1, files: mf, saved: ms, groups: mg, shelves: mh }, true);
           if (first && behind) push();          // this device had reading the cloud didn't
           if (first) { first = false; done(); }
           paint();
