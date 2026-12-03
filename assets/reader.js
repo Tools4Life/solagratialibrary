@@ -129,7 +129,7 @@ function goTo(n, smooth) {
 let lastY = 0;
 function autohide() {
   const y = window.scrollY;
-  if (panel.hidden && jump.hidden) bar.classList.toggle('away', y > lastY + 4 && y > 80);
+  if (panel.hidden && jump.hidden && moreP.hidden) bar.classList.toggle('away', y > lastY + 4 && y > 80);
   if (y < lastY - 4) bar.classList.remove('away');
   lastY = y;
 }
@@ -149,7 +149,7 @@ function paintPanel() {
     : '<p class="rd-empty">No bookmarks yet. Tap the ribbon to mark the page you are on.</p>');
 }
 listBtn.addEventListener('click', (e) => {
-  e.stopPropagation(); jump.hidden = true;
+  e.stopPropagation(); jump.hidden = true; moreP.hidden = true;
   panel.hidden = !panel.hidden; listBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
   if (!panel.hidden) paintPanel();
 });
@@ -161,7 +161,7 @@ panel.addEventListener('click', (e) => {
   panel.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); goTo(+b.dataset.p);
 });
 pgBtn.addEventListener('click', (e) => {
-  e.stopPropagation(); if (!total) return; panel.hidden = true; listBtn.setAttribute('aria-expanded', 'false');
+  e.stopPropagation(); if (!total) return; panel.hidden = true; moreP.hidden = true; listBtn.setAttribute('aria-expanded', 'false');
   jump.hidden = !jump.hidden; if (!jump.hidden) { jn.max = total; jn.value = current; jn.focus(); jn.select(); }
 });
 jump.addEventListener('click', (e) => e.stopPropagation());
@@ -170,6 +170,34 @@ document.addEventListener('click', () => { panel.hidden = true; jump.hidden = tr
 
 // a bookmark added on the other device shows up here too
 window.addEventListener('sgl-reading', () => { if (!total) return; const n = current; current = 0; setPage(n, false); if (!panel.hidden) paintPanel(); });
+/* page style (Paper / Sepia / Night) and saving, under the ⋯ button */
+const moreBtn = $('more'), moreP = $('morep'), seg = $('seg'), saveBtn = $('save');
+const MODES = ['paper', 'sepia', 'night'];
+function mode(m, keep) {
+  if (MODES.indexOf(m) < 0) m = 'paper';
+  document.body.dataset.mode = m;
+  Array.prototype.forEach.call(seg.children, (b) => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+  if (keep) { try { localStorage.setItem('sgl-page', m); } catch (e) {} }
+}
+let m0 = ''; try { m0 = localStorage.getItem('sgl-page') || ''; } catch (e) {}
+mode(m0 || 'paper');
+function paintSave() {
+  const on = R.isSaved && R.isSaved(path);
+  saveBtn.classList.toggle('on', !!on);
+  saveBtn.querySelector('span').textContent = on ? 'Saved to my library' : 'Save to my library';
+}
+paintSave();
+moreBtn.addEventListener('click', (e) => {
+  e.stopPropagation(); panel.hidden = true; jump.hidden = true; listBtn.setAttribute('aria-expanded', 'false');
+  moreP.hidden = !moreP.hidden; moreBtn.setAttribute('aria-expanded', moreP.hidden ? 'false' : 'true'); paintSave();
+});
+moreP.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-m]'); if (b) { mode(b.dataset.m, true); return; }
+  if (e.target.closest('#save')) { R.toggleSave(path, { t: title, a: author }); paintSave(); }
+});
+window.addEventListener('sgl-reading', paintSave);
+document.addEventListener('click', () => { moreP.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); });
 let rw = 0;
 window.addEventListener('resize', () => {
   const w = pagesEl.clientWidth; if (Math.abs(w - rw) < 2) return; rw = w;

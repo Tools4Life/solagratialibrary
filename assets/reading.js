@@ -16,8 +16,8 @@
   var V = '10.12.2';
 
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) return d; } catch (e) {}
-    return { v: 1, files: {} };
+    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) { d.saved = d.saved || {}; return d; } } catch (e) {}
+    return { v: 1, files: {}, saved: {} };
   }
   function store(d, fromCloud) {
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
@@ -47,6 +47,25 @@
       r.bm = bm; r.at = Date.now(); d.files[path] = r; store(d);
       return i < 0;
     },
+    /* personal library: saved books. Removing keeps a dated "off" record so the other device learns of it. */
+    isSaved: function (path) { var s = load().saved[path]; return !!(s && s.on); },
+    toggleSave: function (path, info) {
+      var d = load(), cur = d.saved[path], on = !(cur && cur.on);
+      d.saved[path] = { on: on, t: (info && info.t) || (cur && cur.t) || '', a: (info && info.a) || (cur && cur.a) || '', at: Date.now() };
+      store(d); return on;
+    },
+    saved: function () {
+      var d = load(), s = d.saved, f = d.files;
+      return Object.keys(s).filter(function (k) { return s[k].on; }).map(function (k) {
+        var r = f[k] || {}; return { path: k, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, p: r.p, n: r.n, at: r.at, bm: r.bm || [] };
+      }).sort(function (x, y) { return (y.savedAt || 0) - (x.savedAt || 0); });
+    },
+    bookmarked: function () {
+      var d = load(), f = d.files;
+      return Object.keys(f).filter(function (k) { return (f[k].bm || []).length && !(d.saved[k] && d.saved[k].on); })
+        .map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, bm: r.bm }; })
+        .sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+    },
     recent: function (n) {
       var f = load().files;
       return Object.keys(f).map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, bm: r.bm || [] }; })
@@ -69,7 +88,7 @@
     if (!ref) return;
     clearTimeout(pushT);
     pushT = setTimeout(function () {
-      F.fs.setDoc(ref, { v: 1, files: load().files, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
+      var d = load(); F.fs.setDoc(ref, { v: 1, files: d.files, saved: d.saved, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
     }, 1200);
   }
 
@@ -93,9 +112,11 @@
         ref = F.fs.doc(F.db, 'users', u.uid, 'solagratia', 'reading');
         var first = true;
         unsub = F.fs.onSnapshot(ref, function (snap) {
-          var remote = (snap.exists() && snap.data().files) || {}, local = load().files, m = merge(local, remote);
-          var changed = JSON.stringify(m) !== JSON.stringify(local), behind = JSON.stringify(m) !== JSON.stringify(remote);
-          if (changed) store({ v: 1, files: m }, true);
+          var sd = snap.exists() ? snap.data() : {}, L = load();
+          var mf = merge(L.files, sd.files || {}), ms = merge(L.saved, sd.saved || {});
+          var changed = JSON.stringify([mf, ms]) !== JSON.stringify([L.files, L.saved]);
+          var behind = JSON.stringify([mf, ms]) !== JSON.stringify([sd.files || {}, sd.saved || {}]);
+          if (changed) store({ v: 1, files: mf, saved: ms }, true);
           if (first && behind) push();          // this device had reading the cloud didn't
           if (first) { first = false; done(); }
           paint();

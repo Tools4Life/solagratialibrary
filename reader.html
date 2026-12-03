@@ -25,9 +25,15 @@
 <button class="rd-pg" id="pg" type="button" aria-label="Go to page">–</button>
 <button class="rd-ic" id="bm" type="button" aria-label="Bookmark this page" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.5 3h9a.5.5 0 0 1 .5.5V17l-5-3.4L5 17V3.5a.5.5 0 0 1 .5-.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
 <button class="rd-ic" id="list" type="button" aria-label="Bookmarks" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 5.5h9M7 10h9M7 14.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.8" cy="5.5" r="1.1" fill="currentColor"/><circle cx="3.8" cy="10" r="1.1" fill="currentColor"/><circle cx="3.8" cy="14.5" r="1.1" fill="currentColor"/></svg></button>
-<a class="rd-ic" id="orig" href="#" target="_blank" rel="noopener" aria-label="Open the original PDF" title="Open the original PDF"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M11 3.5h5.5V9M16.5 3.5 9 11M14 12.5V16a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 4 16V7a.5.5 0 0 1 .5-.5H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<button class="rd-ic" id="more" type="button" aria-label="Page style and more" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="4.5" cy="10" r="1.5" fill="currentColor"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/><circle cx="15.5" cy="10" r="1.5" fill="currentColor"/></svg></button>
 </header>
 <div class="rd-panel" id="panel" hidden></div>
+<div class="rd-panel rd-more" id="morep" hidden>
+<div class="rd-ph">Page</div>
+<div class="rd-seg" id="seg" role="group" aria-label="Page style"><button type="button" data-m="paper"><i class="sw sw-paper"></i>Paper</button><button type="button" data-m="sepia"><i class="sw sw-sepia"></i>Sepia</button><button type="button" data-m="night"><i class="sw sw-night"></i>Night</button></div>
+<button type="button" class="rd-row" id="save"><span>Save to my library</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5L2.8 8.1l5-.7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+<a class="rd-row" id="orig" href="#" target="_blank" rel="noopener"><span>Open the original PDF</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M11 3.5h5.5V9M16.5 3.5 9 11M14 12.5V16a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 4 16V7a.5.5 0 0 1 .5-.5H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div>
 <form class="rd-jump" id="jump" hidden><label for="jn">Go to page</label><input id="jn" type="number" inputmode="numeric" min="1"><button type="submit">Go</button></form>
 <main class="rd-pages" id="pages" aria-live="polite"></main>
 <div class="rd-msg" id="msg" hidden></div>

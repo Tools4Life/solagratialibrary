@@ -166,6 +166,7 @@
   }
   var coll = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   var I = {
+    star: '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5L2.8 8.1l5-.7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     folder: '<svg class="ico fo" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9H16a1.5 1.5 0 0 1 1.5 1.5v7.1A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     file: '<svg class="ico fi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.5 2.75h6l3.5 3.6v9.4a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V4.25a1.5 1.5 0 0 1 1.5-1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 2.75v3.6H15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     zip: '<svg class="ico zi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6.5h14v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.500z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.25 3.5h15.500v3H2.250z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
@@ -192,6 +193,7 @@
     }
     document.addEventListener('click', function (e) {
       if (!ok || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('[data-sv]')) return;   // the save star, not the book
       var l = e.target.closest ? e.target.closest('a[href]') : null; if (!l) return;
       var href = l.getAttribute('href') || ''; if (href.indexOf(BASE) !== 0) return;
       var hp = href.slice(BASE.length).split('#'), path = hp[0].split('/').map(function (x) { try { return decodeURIComponent(x); } catch (er) { return x; } }).join('/');
@@ -201,8 +203,35 @@
       location.href = 'reader.html?f=' + encodeURIComponent(path) + (pm ? '&p=' + pm[1] : '') + '&t=' + encodeURIComponent(au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''));
     }, true);
   })();
+  /* ---------- personal library: the star saves a book (synced when signed in) ---------- */
+  function svCell(path) {
+    var on = !!(window.SGLRead && window.SGLRead.isSaved(path));
+    return '<span class="dl sv' + (on ? ' on' : '') + '" data-sv="' + esc(path) + '" role="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from Saved' : 'Save to my library') + '" title="' + (on ? 'Saved' : 'Save') + '">' + I.star + '</span>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-sv]') : null; if (!b || !window.SGLRead) return;
+    e.preventDefault(); e.stopPropagation();
+    var path = b.getAttribute('data-sv'), au = byId[path.split('/')[0]], n = path.split('/').pop();
+    var on = window.SGLRead.toggleSave(path, { t: au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''), a: au ? au.name : path.split('/')[0] });
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from Saved' : 'Save to my library'); b.title = on ? 'Saved' : 'Save';
+  }, true);
+  function savedHtml() {
+    var R = window.SGLRead; if (!R) return '';
+    var sv = R.saved(), bk = R.bookmarked();
+    function row(r) {
+      var bits = [esc(r.a || r.path.split('/')[0])];
+      if (r.p) bits.push('p. ' + r.p + (r.n ? ' of ' + r.n : ''));
+      var href = BASE + enc(r.path);
+      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? r.n + ' pp.' : '') + '</span>' + svCell(r.path) + '</a>' +
+        (r.bm.length ? '<div class="bmk">' + r.bm.map(function (p) { return '<a href="' + href + '#page=' + p + '">p. ' + p + '</a>'; }).join('') + '</div>' : '');
+    }
+    return '<h1 class="sv-h">Saved</h1>' +
+      (sv.length ? '<div class="sv-list">' + sv.map(row).join('') + '</div>' : '<p class="sv-empty">Nothing saved yet. Tap the star beside any book in the Library, or in the reader, to keep it here.</p>') +
+      (bk.length ? '<div class="grp">Bookmarked, not saved</div><div class="sv-list">' + bk.map(row).join('') + '</div>' : '');
+  }
   // reading synced from the other device: refresh the Continue reading list in place
   window.addEventListener('sgl-reading', function () {
+    if (page === 'library' && location.hash === '#saved') { var mm = document.getElementById('main'); if (mm) mm.innerHTML = savedHtml(); return; }
     var c = document.querySelector('.cont'), h = contHtml();
     if (c) { if (h) c.outerHTML = h; else c.remove(); }
     else if (h && page === 'library') {
@@ -560,7 +589,7 @@
       '<span class="ty">' + f + '</span><span class="sz r">Incomplete</span><span class="dl"></span></div>';
     return '<a class="fr' + (showAuthor ? ' sa' : '') + (z ? ' zip' : '') + '" data-f="' + esc(rel) + '" href="' + fileUrl(a, rel) + '" target="_blank" rel="noopener"' + (z ? ' title="Downloads every file in this collection as one ZIP"' : '') + '>' +
       '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
-      '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span><span class="dl">' + I.dl + '</span></a>';
+      '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span>' + (ext(n) === 'pdf' ? svCell(a.id + '/' + rel) : '<span class="dl">' + I.dl + '</span>') + '</a>';
   }
   var HEAD = '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">SIZE</span><span></span></div>';
   function authorRow(a, natural) {
@@ -653,6 +682,9 @@
     if (document.activeElement !== qEl) qEl.value = q;
     lib.classList.toggle('root', !a);
     viewBtn.hidden = lettersEl.hidden = !!a || !!q.trim();
+    var isSv = hsh === '#saved';
+    Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = 'Saved \u00b7 Sola Gratia Library'; main.innerHTML = savedHtml(); if (!keepScroll) window.scrollTo(0, 0); return; }
     if (q.trim()) viewSearch(q.trim());
     else if (a) viewAuthor(a, parts.slice(1));
     else viewRoot();
