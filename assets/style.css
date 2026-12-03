@@ -616,3 +616,4 @@ body.focus .rd-page{box-shadow:none}
 .editing .sv-bar .sv-del{display:inline-block}
 .sv-list{margin-top:8px}
 @media (max-width:900px){.sv-tabs,.sv-bar{margin:0 20px}.sv-tabs{gap:20px}}
+.sv-tabs + .sv-list .fr:first-child{border-top:0}
