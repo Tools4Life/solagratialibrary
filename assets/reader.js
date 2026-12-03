@@ -234,6 +234,7 @@ function mode(m, keep) {
   // Safari's own bars (and the status bar in the Home Screen app) take the same colour as the page
   const tc = { night: '#0F1114', sepia: '#F1E7D0', paper: '#FAFAF7' }[document.body.dataset.mode];
   let meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', tc);
+  document.documentElement.style.backgroundColor = tc;   // what Safari shows behind its bars and the status bar
   Array.prototype.forEach.call(seg.children, (b) => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
   if (keep) { try { localStorage.setItem('sgl-page', m); } catch (e) {} }
 }

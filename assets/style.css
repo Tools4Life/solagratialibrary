@@ -720,3 +720,24 @@ body.rd-body[data-mode="sepia"]{--bg:#F1E7D0;--fg:#3B3024;--mut:#5C4E3C;--mut2:#
 body.rd-body[data-mode="paper"]{--bg:#FAFAF7;--fg:#14161A;--mut:#4A4F5C;--mut2:#3C404A;--mut3:#5A6070;--line:#E3E4E0;--line2:#CFD1CC;--field:#FFFFFF;--card:#F0F0EC;--acc:#8A5A00;color-scheme:light}
 body.rd-body[data-mode="night"]{background:#0B0C0E}
 body.rd-body{color:var(--fg)}
+/* History: covers, grouped by day, everything on one left edge */
+.sv-sub{padding:0!important;margin-bottom:6px}
+.hl{display:flex;flex-direction:column;gap:22px}
+.hg{display:flex;flex-direction:column;gap:2px}
+.hg .sv-lab{margin-bottom:8px}
+.hr{display:flex;align-items:center;gap:8px;border-radius:12px;transition:background .15s ease}
+.hr:hover{background:var(--card)}
+.hr-a{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:8px 0;color:var(--fg)}
+.hr-a:hover{color:var(--fg)}
+.hr-c{position:relative;flex:none;width:44px;aspect-ratio:3/4;border-radius:5px;overflow:hidden;background:#fff;border:1px solid var(--line2)}
+.hr-c .bk-ph{padding:4px}
+.hr-c .bk-ph b{font-size:7px;-webkit-line-clamp:4}
+.hr-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.hr-b>b{font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-m{font-size:13px;color:var(--mut3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr .nr-bar{height:3px;max-width:180px}
+.hr-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--mut3);font-size:22px;line-height:1;cursor:pointer}
+.hr-x:hover{background:var(--field);color:var(--acc)}
+@media (max-width:900px){.hl{margin:0 20px}}
+/* reader bar: solid, so Safari can match the strip above it */
+body.rd-body .rd-bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}

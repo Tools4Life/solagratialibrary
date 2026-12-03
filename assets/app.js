@@ -263,10 +263,21 @@
         '</div>' +
         '<div class="row-s">' + list.map(function (r) { return r.stack ? stackCard(r) : card(r, kind); }).join('') + '</div></section>';
     }
+    // a History row: the book's cover, title, author, how far in, and an × to take it off the list
     function hrow(r) {
-      var href = BASE + enc(r.path), bits = [esc(r.a || r.path.split('/')[0]), 'p. ' + r.p + (r.n ? ' of ' + r.n : ''), ago(r.at)];
-      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty"></span><span class="sz r">' + (r.n && Math.round(100 * r.p / r.n) >= 1 ? Math.round(100 * r.p / r.n) + '%' : '') + '</span>' +
-        '<span class="dl hx" data-hx="' + esc(r.path) + '" role="button" aria-label="Remove from history" title="Remove from history">×</span></a>';
+      var href = BASE + enc(r.path), cov = R.cover(r.path), t = r.t || r.path.split('/').pop();
+      var pct = r.n ? Math.max(2, Math.round(100 * r.p / r.n)) : 0, fin = done(r);
+      return '<div class="hr"><a class="hr-a" href="' + href + '">' +
+          '<span class="hr-c" data-cover="' + esc(r.path) + '">' + (cov ? '<img class="bk-img" src="' + cov + '" alt="">' : '<span class="bk-ph"><b>' + esc(t) + '</b></span>') + '</span>' +
+          '<span class="hr-b"><b>' + esc(t) + '</b><span class="hr-m">' + esc(r.a || r.path.split('/')[0]) + ' · ' + (fin ? 'Finished' : 'p. ' + r.p + (r.n ? ' of ' + r.n : '')) + '</span>' +
+          (fin ? '' : '<span class="nr-bar"><i style="width:' + pct + '%"></i></span>') + '</span></a>' +
+        '<button type="button" class="hr-x" data-hx="' + esc(r.path) + '" aria-label="Remove ' + esc(t) + ' from History">×</button></div>';
+    }
+    // History grouped by when you last read: Today, Yesterday, This week, Earlier
+    function histHtml(list) {
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0); var t0 = d0.getTime(), groups = [['Today', []], ['Yesterday', []], ['This week', []], ['Earlier', []]];
+      list.forEach(function (r) { var a = r.at || 0, g = a >= t0 ? 0 : a >= t0 - 864e5 ? 1 : a >= t0 - 6 * 864e5 ? 2 : 3; groups[g][1].push(r); });
+      return groups.filter(function (g) { return g[1].length; }).map(function (g) { return '<section class="hg"><h2 class="sv-lab">' + g[0] + '</h2>' + g[1].map(hrow).join('') + '</section>'; }).join('');
     }
     // a stack: up to four covers in a 2×2 tile, like a folder on the iPhone
     function stackCard(st) {
@@ -297,10 +308,10 @@
     // Finished and History open from the Saved page, with a breadcrumb back
     function sub(name) { return '<nav class="crumb sv-crumb sv-sub" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i><span>' + name + '</span></nav>'; }
     if (view === 'history') {
-      return sub('History') + (hist.length ? '<div class="sv-list">' + hist.map(hrow).join('') + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
+      return sub('History') + (hist.length ? '<div class="hl">' + histHtml(hist) + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
     }
     if (view === 'completed') {
-      return sub('Finished') + (completed.length ? '<div class="shelf-grid">' + completed.map(function (r) { return card(r, 'none'); }).join('') + '</div>'
+      return sub('Finished') + (completed.length ? '<div class="hl">' + histHtml(completed) + '</div>'
           : '<p class="sv-empty">Books you finish, or mark as completed in the reader’s ⋯ menu, will be kept here.</p>');
     }
     // Now reading: books you've opened and are partway through, most recent first (saved or not)
@@ -479,7 +490,7 @@
     var R = window.SGLRead, okR = false; try { okR = (localStorage.getItem('sgl-cors') || '')[0] === '1'; } catch (e) {}
     if (!R || !okR || coverBusy) return;
     // book covers on a shelf, and the small covers inside a stack tile
-    var el = document.querySelector('.nr-c[data-cover]:not([data-tried]) .bk-ph, .bk-c[data-cover]:not([data-tried]) .bk-ph, [data-mini]:not([data-tried])'); if (!el) return;
+    var el = document.querySelector('.nr-c[data-cover]:not([data-tried]) .bk-ph, .hr-c[data-cover]:not([data-tried]) .bk-ph, .bk-c[data-cover]:not([data-tried]) .bk-ph, [data-mini]:not([data-tried])'); if (!el) return;
     var mini = el.hasAttribute('data-mini'), a = mini ? el : el.parentNode, path = a.getAttribute(mini ? 'data-mini' : 'data-cover'); a.setAttribute('data-tried', '1'); coverBusy = true;
     import(new URL('assets/pdfjs/pdf.min.mjs', location.href).href).then(function (lib) {
       lib.GlobalWorkerOptions.workerSrc = new URL('assets/pdfjs/pdf.worker.min.mjs', location.href).href;
