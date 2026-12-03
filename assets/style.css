@@ -923,3 +923,8 @@ a.sv-showmore{display:inline-block}
 @media (max-width:600px){.sv-first{padding-bottom:0}.sv-lists{padding-top:0}}
 /* Up next with fewer than 4 books: same size as four, centred */
 @media (max-width:600px){.un-g.row-s.fit{justify-content:center}.un-g.row-s.fit .bk{flex:0 0 calc((100% - 36px) / 4)}}
+/* Library rows: + adds to Up next, a gold check once it's there */
+.fr .sv .i-in{display:none}
+.fr .sv.on .i-add{display:none}
+.fr .sv.on .i-in{display:block}
+.fr .sv.on path{fill:none}

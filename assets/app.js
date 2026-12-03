@@ -166,7 +166,7 @@
   }
   var coll = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   var I = {
-    star: '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5L2.8 8.1l5-.7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    star: '<svg class="i-add" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.6v6.8M6.6 10h6.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-in" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" fill="currentColor"/><path d="m6.4 10.2 2.4 2.4 4.8-5" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     folder: '<svg class="ico fo" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9H16a1.5 1.5 0 0 1 1.5 1.5v7.1A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     file: '<svg class="ico fi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.5 2.75h6l3.5 3.6v9.4a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V4.25a1.5 1.5 0 0 1 1.5-1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 2.75v3.6H15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     zip: '<svg class="ico zi" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6.5h14v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.500z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.25 3.5h15.500v3H2.250z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
@@ -193,7 +193,7 @@
     }
     document.addEventListener('click', function (e) {
       if (!ok || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (e.target.closest && e.target.closest('[data-sv],[data-hx]')) return;   // the star or ×, not the book
+      if (e.target.closest && e.target.closest('[data-sv],[data-hx]')) return;   // the + or ×, not the book
       var l = e.target.closest ? e.target.closest('a[href]') : null; if (!l) return;
       var href = l.getAttribute('href') || ''; if (href.indexOf(BASE) !== 0) return;
       var hp = href.slice(BASE.length).split('#'), path = hp[0].split('/').map(function (x) { try { return decodeURIComponent(x); } catch (er) { return x; } }).join('/');
@@ -203,10 +203,10 @@
       location.href = 'reader.html?f=' + encodeURIComponent(path) + (pm ? '&p=' + pm[1] : '') + '&t=' + encodeURIComponent(au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''));
     }, true);
   })();
-  /* ---------- personal library: the star saves a book (synced when signed in) ---------- */
+  /* ---------- personal library: + puts a book in Up next (synced when signed in) ---------- */
   function svCell(path) {
     var on = !!(window.SGLRead && window.SGLRead.isSaved(path));
-    return '<span class="dl sv' + (on ? ' on' : '') + '" data-sv="' + esc(path) + '" role="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from Saved' : 'Save to my library') + '" title="' + (on ? 'Saved' : 'Save') + '">' + I.star + '</span>';
+    return '<span class="dl sv' + (on ? ' on' : '') + '" data-sv="' + esc(path) + '" role="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from Up next' : 'Add to Up next') + '" title="' + (on ? 'In Up next' : 'Add to Up next') + '">' + I.star + '</span>';
   }
   document.addEventListener('click', function (e) {
     var sa = e.target.closest ? e.target.closest('.flt-add,[data-shelf-del]') : null;
@@ -242,7 +242,7 @@
     e.preventDefault(); e.stopPropagation();
     var path = b.getAttribute('data-sv'), au = byId[path.split('/')[0]], n = path.split('/').pop();
     var on = window.SGLRead.toggleSave(path, { t: au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''), a: au ? au.name : path.split('/')[0] });
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from Saved' : 'Save to my library'); b.title = on ? 'Saved' : 'Save';
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from Up next' : 'Add to Up next'); b.title = on ? 'In Up next' : 'Add to Up next';
   }, true);
   var SV_SHOW = { hist: 40, lists: false };   // how much of History/Finished and Lists is open
   function savedHtml(view) {
@@ -379,7 +379,7 @@
           (reading.length > 1 + ALSO ? '<a class="sv-more" href="library.html#history">' + (reading.length - 1 - ALSO) + ' more \u203a</a>' : '') + '</div>' + reading.slice(1, 1 + ALSO).map(also).join('') + '</section>' : '') +
       '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Up next</h2>' + (upnext.length ? '<span class="sv-cnt">' + upnext.length + (upnext.length === 1 ? ' book' : ' books') + '</span><span class="un-nav"><button type="button" data-dir="-1" aria-label="Scroll left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 3-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-dir="1" aria-label="Scroll right"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</div>' +
         (upnext.length ? '<div class="un-g row-s">' + upnext.map(function (r) { return card(r, 'sv'); }).join('') + '</div>'
-          : '<p class="sv-empty">Tap the star beside any book in the Library to line it up here.</p>') + '</section>' +
+          : '<p class="sv-empty">Tap + beside any book in the Library, or hold any book, to line it up here.</p>') + '</section>' +
       '<button type="button" class="sv-down" aria-label="Scroll to your lists"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m6 9 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="sv-sec sv-lists"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +
         (LS.length ? '<div class="ln-l">' + LS.slice(0, 4).map(lrow).join('') + '</div>' +
@@ -611,7 +611,7 @@
       var box = function (on) { return '<span class="sh-box' + (on ? ' on' : '') + '">' + (on ? '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 7.2 2.6 2.6L11 4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</span>'; };
       sh.innerHTML = '<span class="sh-grip" aria-hidden="true"></span>' +
         '<div class="sh-h"><span class="sh-c">' + (c ? '<img src="' + c + '" alt="">' : '<span class="bk-ph"><b>' + esc(i.t) + '</b></span>') + '</span><div><b>' + esc(i.t) + '</b><span>' + (au ? '<span class="nr-p">' + portrait(au) + '</span>' : '') + esc(i.a) + '</span></div></div>' +
-        '<button type="button" class="sh-row sh-star' + (star ? ' on' : '') + '" data-sh="star"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20"><path d="M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5L2.8 8.1l5-.7z" fill="' + (star ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' + (star ? 'In Up next' : 'Add to Up next') + '</button>' +
+        '<button type="button" class="sh-row sh-star' + (star ? ' on' : '') + '" data-sh="star">' + (star ? '<svg class="i-in" aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" fill="currentColor"/><path d="m6.4 10.2 2.4 2.4 4.8-5" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg class="i-add" aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.6v6.8M6.6 10h6.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>') + (star ? 'In Up next' : 'Add to Up next') + '</button>' +
         '<div class="sh-lab">Add to list</div>' +
         R.lists().map(function (l) { var on = l.items.some(function (x) { return x.path === cur; }); return '<button type="button" class="sh-row sh-ck" data-sh="list" data-id="' + l.id + '">' + box(on) + '<span>' + esc(l.name) + '</span><small>' + l.items.length + '</small></button>'; }).join('') +
         '<form class="sh-new"><input name="n" placeholder="+ New list" maxlength="60" enterkeyhint="done" aria-label="New list name"></form>' +
