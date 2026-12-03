@@ -928,3 +928,9 @@ a.sv-showmore{display:inline-block}
 .fr .sv.on .i-add{display:none}
 .fr .sv.on .i-in{display:block}
 .fr .sv.on path{fill:none}
+/* Finished / History: a grouped card with icons, so they don't read as more lists */
+.sv-links{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;margin-top:10px}
+.sv-links a{gap:12px;justify-content:flex-start;min-height:52px;padding:0 14px;border-bottom:1px solid var(--line)}
+.sv-links a:last-child{border-bottom:0}
+.sv-links a>span{flex:1}
+.sv-links .lk-i{flex:none;color:var(--acc)}
