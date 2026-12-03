@@ -149,12 +149,12 @@ html.installed body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch
 html.installed .a2hs{display:none}
 
 /* library */
-.lib-top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 24px}
-.lib-bar{display:flex;align-items:center;gap:12px;padding:0 24px 12px;border-bottom:1px solid var(--line)}
+.lib-top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px max(32px,calc((100% - 1056px)/2))}
+.lib-bar{display:flex;align-items:center;gap:12px;padding:0 max(32px,calc((100% - 1056px)/2)) 12px;border-bottom:1px solid var(--line)}
 .vt{flex:none;width:44px;height:44px;margin-left:auto;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line2);background:var(--field);color:var(--fg);cursor:pointer;transition:color .15s ease,border-color .15s ease}
 .vt:hover,.vt.tap{color:var(--acc);border-color:var(--acc)}
 .vt[hidden]{display:none}
-.lib-letters{padding:12px 24px;border-bottom:1px solid var(--line)}
+.lib-letters{padding:12px max(32px,calc((100% - 1056px)/2));border-bottom:1px solid var(--line)}
 .lib-letters[hidden]{display:none}
 .lib-letters button{min-width:40px;height:40px}
 .grp2{margin:28px 0 0;padding-top:36px;border-top:1px solid var(--line2);font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--fg)}
@@ -176,7 +176,7 @@ html.installed .a2hs{display:none}
 .fr.zip .nm b{color:var(--mut2)}
 .fr.zip .ty{color:var(--acc)}
 .grp{margin-top:28px;padding:0 12px 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut3)}
-.main{flex:1;min-width:0;max-width:1184px;margin:0 auto;padding:24px 32px 64px;min-height:calc(100vh - 69px);display:flex;flex-direction:column;gap:20px}
+.main{flex:1;min-width:0;max-width:1120px;margin:0 auto;padding:24px 32px 64px;min-height:calc(100vh - 69px);display:flex;flex-direction:column;gap:20px}
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:14px;font-weight:600}
 .crumb a{color:var(--mut3);display:inline-flex;align-items:center;min-height:32px}
 .crumb a:hover{color:var(--acc)}
