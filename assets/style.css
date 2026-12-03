@@ -867,7 +867,7 @@ html.installed:has(body.rd-body){height:auto;overflow:visible}
 @media (min-width:601px){.un-g.row-s .bk{flex:0 0 120px}.un-g.row-s.fit .bk{flex:0 0 120px}}
 /* iPad and desktop: Saved is one centred column, every section the same width */
 @media (min-width:601px){
-  .main.svm{max-width:760px;width:100%;box-sizing:border-box;margin:0 auto;padding:20px 24px 64px}
+  .main.svm{max-width:720px;width:100%;box-sizing:border-box;margin:0 auto;padding:20px 24px 64px}
   .svm .sv-sec,.svm .sv-links,.svm .sv-sub,.svm .hero-b,.svm .hl{margin-left:0;margin-right:0;max-width:none}
   .svm .crumb{padding-left:0;padding-right:0}
   .svm .sv-sec .un-g.row-s{margin:0;padding:2px 0 6px;scroll-padding:0}
@@ -884,4 +884,15 @@ html.installed:has(body.rd-body){height:auto;overflow:visible}
   .svm .hb-p{width:100%}
   .svm .hb-go{width:100%;min-height:48px;font-size:15px;margin-top:4px}
   .svm .ar{min-height:46px;font-size:15px}
+}
+/* desktop and iPad landscape: two columns, the book you're reading stays put on the left */
+@media (min-width:1100px){
+  .main.svm:has(.sv-first .hero-b){max-width:960px;display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:36px;row-gap:0;align-items:start}
+  .main.svm:has(.sv-first .hero-b) .sv-first{display:contents}
+  .main.svm:has(.sv-first .hero-b) > *, .main.svm:has(.sv-first .hero-b) .sv-first > *{grid-column:2}
+  .main.svm:has(.sv-first .hero-b) .sv-first > .hero-b{grid-column:1;grid-row:1 / span 8;position:sticky;top:24px;margin:0;padding:28px 24px 24px}
+  .main.svm:has(.sv-first .hero-b) .sv-first > .sv-sec:nth-child(2){margin-top:0}
+  .main.svm:has(.sv-first .hero-b) .hb-c{width:180px}
+  .main.svm:has(.sv-first .hero-b) .un-g.row-s .bk{flex:0 0 calc((100% - 42px) / 4.35)}
+  .main.svm .sv-first .sv-down{display:none}
 }
