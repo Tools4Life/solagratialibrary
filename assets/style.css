@@ -712,3 +712,11 @@ body.arranging{-webkit-user-select:none;user-select:none}
 @media (max-width:600px){.un-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px}.nr-l{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.sv-sec,.sv-links,.sv-sub{margin-left:20px;margin-right:20px}.sv-sec:first-child{margin-top:12px}}
 @media (min-width:601px){.un-g{grid-template-columns:repeat(auto-fill,minmax(110px,140px))}}
+/* Finished / History: the breadcrumb must not stretch down the page */
+.sv-sub{flex:none!important}
+/* reader: the bar, menus and background follow the page style */
+body.rd-body[data-mode="night"]{--bg:#0F1114;--fg:#E9E9E6;--mut:#B4B7BF;--mut2:#C9CBD1;--mut3:#9FA3AD;--line:#23272E;--line2:#30343C;--field:#1A1D22;--card:#16191D;--acc:#F2B544;color-scheme:dark}
+body.rd-body[data-mode="sepia"]{--bg:#F1E7D0;--fg:#3B3024;--mut:#5C4E3C;--mut2:#4E4232;--mut3:#6E604C;--line:#DCCFB2;--line2:#CBBC9B;--field:#F7EEDB;--card:#E8DCC0;--acc:#8A5A00;background:#E8DCC0}
+body.rd-body[data-mode="paper"]{--bg:#FAFAF7;--fg:#14161A;--mut:#4A4F5C;--mut2:#3C404A;--mut3:#5A6070;--line:#E3E4E0;--line2:#CFD1CC;--field:#FFFFFF;--card:#F0F0EC;--acc:#8A5A00;color-scheme:light}
+body.rd-body[data-mode="night"]{background:#0B0C0E}
+body.rd-body{color:var(--fg)}

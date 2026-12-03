@@ -231,6 +231,9 @@ const MODES = ['auto', 'paper', 'sepia', 'night'];
 function mode(m, keep) {
   if (MODES.indexOf(m) < 0) m = 'auto';
   document.body.dataset.mode = m === 'auto' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'night' : 'paper') : m;
+  // Safari's own bars (and the status bar in the Home Screen app) take the same colour as the page
+  const tc = { night: '#0F1114', sepia: '#F1E7D0', paper: '#FAFAF7' }[document.body.dataset.mode];
+  let meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', tc);
   Array.prototype.forEach.call(seg.children, (b) => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
   if (keep) { try { localStorage.setItem('sgl-page', m); } catch (e) {} }
 }
