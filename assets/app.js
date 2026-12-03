@@ -244,7 +244,9 @@
     var on = window.SGLRead.toggleSave(path, { t: au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''), a: au ? au.name : path.split('/')[0] });
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from Up next' : 'Add to Up next'); b.title = on ? 'In Up next' : 'Add to Up next';
   }, true);
-  var SV_SHOW = { hist: 40, lists: false };   // how much of History/Finished and Lists is open
+  var SV_SHOW = { hist: 40, lists: false };
+  var PIN_I = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M12.6 2.8 17.2 7.4l-1.6.6-3 3 .1 3.2-1.3 1.3-3.3-3.3-3.8 3.8M7.4 9.1 4.1 5.8 5.4 4.5l3.2.1 3-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  function pinBtn(l) { return '<button type="button" class="ln-pin' + (l.pin ? ' on' : '') + '" data-pin="' + l.id + '" aria-pressed="' + l.pin + '" aria-label="' + (l.pin ? 'Unpin from Saved' : 'Pin to Saved') + '" title="' + (l.pin ? 'Pinned to Saved' : 'Pin to Saved') + '">' + PIN_I + '</button>'; }   // how much of History/Finished and Lists is open
   function savedHtml(view) {
     var R = window.SGLRead; if (!R) return '';
     var sv = R.saved();
@@ -329,7 +331,7 @@
       if (!L) return '<div class="sv-sub">' + cr + '<span>List</span></nav></div><p class="sv-empty">This list is gone.</p>';
       var recs = L.items.map(function (x) { var r = R.get(x.path) || {}; return { path: x.path, t: x.t || r.t, a: x.a || r.a, p: r.p, n: r.n, done: r.done, at: r.at, bm: r.bm || [] }; });
       return '<div class="sv-bar sv-sub">' + cr + '<input class="sv-name" data-list="' + L.id + '" value="' + esc(L.name) + '" aria-label="List name" maxlength="60" enterkeyhint="done"></nav>' +
-          '<button type="button" class="sv-del" data-ldel="' + L.id + '" aria-label="Delete this list" title="Delete list"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.7 10.1A1.5 1.5 0 0 0 7.7 17h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10.1M8.5 8.5v5.5M11.5 8.5v5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
+          pinBtn(L) + '<button type="button" class="sv-del" data-ldel="' + L.id + '" aria-label="Delete this list" title="Delete list"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.7 10.1A1.5 1.5 0 0 0 7.7 17h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10.1M8.5 8.5v5.5M11.5 8.5v5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
         (recs.length ? '<div class="shelf-grid">' + recs.map(function (r) { return card(r, 'lx'); }).join('') + '</div>' : '<p class="sv-empty">Hold any book in the Library (or right-click it) and tick this list to add it.</p>');
     }
     if (view === 'reading') {
@@ -339,7 +341,7 @@
     if (view === 'lists') {
       var AL = R.lists ? R.lists() : [];
       return sub('Lists') + '<section class="sv-sec sv-lists sv-all"><div class="sv-lab-row"><h2 class="sv-lab">' + AL.length + (AL.length === 1 ? ' list' : ' lists') + '</h2><button type="button" class="ln-new">+ New list</button></div>' +
-        (AL.length ? '<div class="ln-l ln-grid">' + AL.map(lrow).join('') + '</div>' : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>';
+        (AL.length ? '<div class="ln-l ln-grid">' + AL.map(function (l) { return '<div class="ln-w">' + lrow(l) + pinBtn(l) + '</div>'; }).join('') + '</div>' : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>';
     }
     if (view === 'history') {
       return sub('History', hist.length) + (hist.length ? '<div class="hl">' + histHtml(hist) + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
@@ -378,6 +380,9 @@
     }
     var chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var LS = R.lists ? R.lists() : [], ALSO = 2;
+    // Saved shows your pinned lists, topped up to two with the ones you used last
+    var LSH = LS.filter(function (l) { return l.pin; });
+    LSH = LSH.concat(LS.filter(function (l) { return !l.pin; }).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }).slice(0, Math.max(0, 2 - LSH.length)));
     return '<div class="sv-first">' + (reading.length ? hero(reading[0]) : '') +
       (reading.length > 1 ? '<section class="sv-sec sv-also"><div class="sv-lab-row"><h2 class="sv-lab">Also reading</h2>' +
           (reading.length > 1 + ALSO ? '<a class="sv-more" href="library.html#reading">' + (reading.length - 1 - ALSO) + ' more \u203a</a>' : '') + '</div>' + reading.slice(1, 1 + ALSO).map(also).join('') + '</section>' : '') +
@@ -386,8 +391,8 @@
           : '<p class="sv-empty">Tap + beside any book in the Library, or hold any book, to line it up here.</p>') + '</section>' +
       '<button type="button" class="sv-down" aria-label="Scroll to your lists"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m6 9 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="sv-sec sv-lists"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +
-        (LS.length ? '<div class="ln-l">' + LS.slice(0, 2).map(lrow).join('') + '</div>' +
-          (LS.length > 2 ? '<a class="sv-showmore" href="library.html#lists">Show all ' + LS.length + ' lists \u203a</a>' : '') : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
+        (LS.length ? '<div class="ln-l">' + LSH.map(lrow).join('') + '</div>' +
+          (LS.length > LSH.length ? '<a class="sv-showmore" href="library.html#lists">Show all ' + LS.length + ' lists \u203a</a>' : '') : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
       '<nav class="sv-links">' +
         '<a href="library.html#completed"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Finished</span>' + chev + '</a>' +
         '<a href="library.html#history"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4.2l2.8 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>History</span>' + chev + '</a>' +
@@ -407,6 +412,8 @@
   document.addEventListener('click', function (e) {
     var ed = e.target.closest ? e.target.closest('.sv-edit') : null;
     if (ed) { var on = ed.getAttribute('aria-pressed') !== 'true'; ed.setAttribute('aria-pressed', on); ed.textContent = on ? 'Done' : 'Edit'; document.getElementById('main').classList.toggle('editing', on); ledges(); return; }
+    var pn = e.target.closest ? e.target.closest('[data-pin]') : null;
+    if (pn && window.SGLRead) { e.preventDefault(); var pid = pn.getAttribute('data-pin'), was = pn.classList.contains('on'); window.SGLRead.setPin(pid, !was); pn.classList.toggle('on', !was); pn.setAttribute('aria-pressed', !was); pn.setAttribute('aria-label', was ? 'Pin to Saved' : 'Unpin from Saved'); pn.title = was ? 'Pin to Saved' : 'Pinned to Saved'; return; }
     var sm = e.target.closest ? e.target.closest('.sv-showmore') : null;
     if (sm) { if (sm.getAttribute('data-more') === 'hist') SV_SHOW.hist += 40; else SV_SHOW.lists = !SV_SHOW.lists; var m = document.getElementById('main'); m.innerHTML = savedHtml(location.hash === '#completed' || location.hash === '#history' || location.hash === '#lists' || location.hash === '#reading' ? location.hash.slice(1) : ''); fillCovers(); unNav(); return; }
     var un = e.target.closest ? e.target.closest('.un-nav button') : null;

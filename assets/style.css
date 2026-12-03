@@ -935,3 +935,14 @@ a.sv-showmore{display:inline-block}
 .sv-links a>span{flex:1}
 .sv-links .lk-i{flex:none;color:var(--acc)}
 .sv-crumb .sv-n{margin-left:auto;padding-left:12px;font-size:13px;font-weight:500;color:var(--mut3);white-space:nowrap}
+/* pin a list to Saved: only on the Lists page and inside a list, never on Saved itself */
+.ln-w{position:relative;display:flex;align-items:center}
+.ln-w .ln{flex:1;min-width:0}
+.ln-w .ln svg:last-child{display:none}
+.ln-pin{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--mut3);opacity:.5;cursor:pointer;border-radius:50%;padding:0}
+.ln-w .ln-pin{position:absolute;right:0;top:50%;margin-top:-20px}
+.ln-w .ln{padding-right:44px}
+.ln-pin:hover{opacity:1;color:var(--acc)}
+.ln-pin.on{opacity:1;color:var(--acc)}
+.ln-pin.on path{fill:currentColor}
+.sv-bar .ln-pin{width:36px;height:36px;margin-left:auto}

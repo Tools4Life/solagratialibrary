@@ -105,7 +105,7 @@
         Object.keys(d.saved).forEach(function (p) { if (d.saved[p].g === k && !(it[p] && it[p].on === false)) paths[p] = { t: d.saved[p].t, a: d.saved[p].a, at: d.saved[p].at }; });
         Object.keys(it).forEach(function (p) { if (it[p].on !== false) paths[p] = it[p]; else delete paths[p]; });
         var items = Object.keys(paths).map(function (p) { return { path: p, t: paths[p].t, a: paths[p].a, at: paths[p].at || 0 }; }).sort(function (x, y) { return x.at - y.at; });
-        return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, at: g[k].at, created: g[k].c || g[k].at, items: items };
+        return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, at: g[k].at, created: g[k].c || g[k].at, pin: !!g[k].pin, items: items };
       }).sort(function (x, y) { return (x.created || 0) - (y.created || 0); });
     },
     newList: function (name) {
@@ -113,6 +113,7 @@
       d.groups[id] = { on: true, name: String(name || '').trim().slice(0, 60) || 'New list', c: now, at: now, items: {} };
       store(d); return id;
     },
+    setPin: function (id, on) { var d = load(), g = d.groups[id]; if (!g) return; g.pin = !!on; g.at = Date.now(); store(d); },
     inList: function (id, path) { return R.lists().some(function (l) { return l.id === id && l.items.some(function (x) { return x.path === path; }); }); },
     setInList: function (id, path, on, info) {
       var d = load(), g = d.groups[id], now = Date.now(); if (!g) return;
