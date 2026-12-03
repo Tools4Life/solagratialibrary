@@ -558,11 +558,38 @@
         '<button type="button" class="sh-row sh-fin" data-sh="fin">' + (fin ? 'Finished · tap to mark as not finished' : 'Mark as finished') + '</button>';
     }
     function open(path) {
-      cur = path; paint(); bg.hidden = sh.hidden = false;
+      cur = path; paint(); bg.hidden = sh.hidden = false; sh.scrollTop = 0;
+      document.documentElement.classList.add('sh-open');
       requestAnimationFrame(function () { bg.classList.add('in'); sh.classList.add('in'); });
       if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
     }
-    function close() { bg.classList.remove('in'); sh.classList.remove('in'); setTimeout(function () { bg.hidden = sh.hidden = true; }, 200); }
+    function close() {
+      bg.classList.remove('in'); sh.classList.remove('in'); sh.style.transform = ''; bg.style.opacity = '';
+      document.documentElement.classList.remove('sh-open');
+      setTimeout(function () { bg.hidden = sh.hidden = true; }, 220);
+    }
+    // swipe the sheet down to close it (from the grip, the header, or anywhere once it's scrolled to the top)
+    var dg = null;
+    sh.addEventListener('touchstart', function (e) {
+      if (e.target.closest('input')) return;
+      dg = { y: e.touches[0].clientY, t: Date.now(), dy: 0, ok: sh.scrollTop <= 0 };
+    }, { passive: true });
+    sh.addEventListener('touchmove', function (e) {
+      if (!dg || !dg.ok) return;
+      var dy = e.touches[0].clientY - dg.y;
+      if (dy <= 0) { dg.dy = 0; sh.style.transform = ''; return; }
+      e.preventDefault(); dg.dy = dy;
+      sh.style.transition = 'none'; sh.style.transform = 'translateY(' + dy + 'px)';
+      bg.style.opacity = String(Math.max(0, 1 - dy / sh.offsetHeight));
+    }, { passive: false });
+    sh.addEventListener('touchend', function () {
+      if (!dg) return; var d = dg; dg = null; sh.style.transition = '';
+      var fast = d.dy > 30 && d.dy / Math.max(1, Date.now() - d.t) > 0.6;
+      if (d.dy > sh.offsetHeight * 0.25 || fast) { justMoved(); close(); }
+      else { sh.style.transform = ''; bg.style.opacity = ''; if (d.dy > 6) justMoved(); }
+    });
+    var moved = false; function justMoved() { moved = true; setTimeout(function () { moved = false; }, 300); }
+    sh.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
     bg.addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sh.hidden) close(); });
     sh.addEventListener('click', function (e) {
