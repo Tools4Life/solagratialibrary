@@ -869,11 +869,13 @@
         { k: 'winslow', a: 'Octavius Winslow', t: 'Morning and Evening Thoughts', tm: 'Morning Thoughts', te: 'Evening Thoughts', f: ['OW_Morning Thoughts.pdf', 'OW_Evening Thoughts.pdf'], two: 1 },
         { k: 'pdw', a: 'J. C. Philpot', t: 'Daily Words for Zion’s Wayfarers', s: 'Daily Words', f: ['JCP Daily Words for Zions Wayfarers.pdf'] },
         { k: 'pes', a: 'J. C. Philpot', t: 'Ears from Harvested Sheaves', s: 'Harvested Sheaves', f: ['JCP Ears From Harvested Sheaves or Daily Portions.pdf'] },
+        { k: 'gft', a: 'Don Fortner', t: 'Grace for Today', f: ['DF_Grace For Today.pdf'] },
+        { k: 'dcd', a: 'Don Fortner', t: 'Discovering Christ Day by Day', s: 'Discovering Christ', f: ['DF_Discovering Christ Day By Day.pdf'], nofeb29: 1 },
         { k: 'mason', a: 'William Mason', t: 'A Spiritual Treasury', s: 'Spiritual Treasury', f: ['WM_Spiritual Treasury Vol 1.pdf', 'WM_Spiritual Treasury Vol 2.pdf'], two: 1 }
       ].filter(function (b) { return byId[b.a]; });
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      var V = '202611302224', cache = {}, byKey = {};
+      var V = '202612031600', cache = {}, byKey = {};
       BOOKS.forEach(function (b) { byKey[b.k] = b; });
       var el = function (id) { return document.getElementById(id); };
       var listEl = el('dv-list'), read = el('dv-read'), seg = el('dv-seg'), which = el('dv-which'), nameBtn = el('dv-name'), pick = el('dv-pick'), todayBtn = el('dv-today'), back = el('dv-back'), hint = el('dv-hint'), bar = el('dv-bar');
@@ -903,6 +905,7 @@
         return fetch('devo/' + key + '.json?v=' + V).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { cache[key] = j; return j; });
       }
       function para(p, i) {
+        if (p.indexOf('\u00a7 ') === 0) return '<h4 class="dv-sub">' + esc(p.slice(2)) + '</h4>';
         if (p.indexOf('\n') >= 0) return '<p class="dv-verse">' + p.split('\n').map(esc).join('<br>') + '</p>';
         return '<p' + (i === 0 && p.split(' ').length < 90 ? ' class="dv-text"' : '') + '>' + esc(p) + '</p>';
       }
