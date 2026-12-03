@@ -1074,8 +1074,8 @@
       '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) + ' \u00b7 ' : '') + '<u>Incomplete copy</u></em></span></span>' +
       '<span class="ty">' + f + '</span><span class="sz r">Incomplete</span><span class="dl"></span></div>';
     return '<a class="fr' + (showAuthor ? ' sa' : '') + (z ? ' zip' : '') + '" data-f="' + esc(rel) + '" href="' + fileUrl(a, rel) + '" target="_blank" rel="noopener"' + (z ? ' title="Downloads every file in this collection as one ZIP"' : '') + '>' +
-      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + ' \u00b7 ' + size(sz) + '</u></em></span></span>' +
-      '<span class="ty">' + f + '</span><span class="sz r">' + size(sz) + '</span>' + (ext(n) === 'pdf' ? svCell(a.id + '/' + rel) : '<span class="dl">' + I.dl + '</span>') + '</a>';
+      '<span class="nm">' + (z ? I.zip : I.file) + '<span><b>' + (z && !bare ? 'Complete collection: ' : '') + esc(fileTitle(n, a)) + '</b><em>' + (showAuthor ? esc(a.name) : '') + '<u>' + (showAuthor ? ' \u00b7 ' : '') + (z ? 'ZIP, all files in one download' : f) + (sz ? ' \u00b7 ' + size(sz) : '') + '</u></em></span></span>' +
+      '<span class="ty">' + f + '</span><span class="sz r">' + (sz ? size(sz) : '') + '</span>' + (ext(n) === 'pdf' ? svCell(a.id + '/' + rel) : '<span class="dl">' + I.dl + '</span>') + '</a>';
   }
   var HEAD = '<div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">SIZE</span><span></span></div>';
   function authorRow(a, natural) {
