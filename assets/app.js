@@ -717,12 +717,6 @@
   window.addEventListener('sgl-reading', function () {
     if (page === 'library' && (location.hash === '#saved' || location.hash === '#completed' || location.hash === '#history' || location.hash === '#lists' || location.hash === '#reading' || location.hash.indexOf('#list/') === 0)) { var mm = document.getElementById('main'); if (mm) { var wasEd = mm.classList.contains('editing'), sl = Array.prototype.map.call(mm.querySelectorAll('.row-s'), function (r) { return r.scrollLeft; }); if (document.activeElement && (document.activeElement.closest && document.activeElement.closest('.ln-form') || document.activeElement.classList.contains('sv-name') || document.activeElement.classList.contains('stk-in') || document.activeElement.classList.contains('flt-in'))) return;   // don't redraw under your typing
         mm.innerHTML = savedHtml(location.hash.indexOf('#list/') === 0 ? 'list:' + location.hash.slice(6) : location.hash === '#completed' || location.hash === '#history' || location.hash === '#lists' || location.hash === '#reading' ? location.hash.slice(1) : ''); fillCovers(); requestAnimationFrame(firstScreen); rackArrows(); if (wasEd) { var eb = mm.querySelector('.sv-edit'); if (eb) { eb.setAttribute('aria-pressed', 'true'); eb.textContent = 'Done'; } } Array.prototype.forEach.call(mm.querySelectorAll('.row-s'), function (r, k) { if (sl[k]) r.scrollLeft = sl[k]; });  ledges(); } return; }
-    var c = document.querySelector('.cont'), h = contHtml();
-    if (c) { if (h) c.outerHTML = h; else c.remove(); }
-    else if (h && page === 'library') {
-      var lb = document.getElementById('lib'), m = document.getElementById('main'), all = document.querySelector('#letters [data-l=""]');
-      if (lb && m && lb.classList.contains('root') && !/^#q=/.test(location.hash) && (!all || all.getAttribute('aria-pressed') === 'true')) m.insertAdjacentHTML('afterbegin', h);
-    }
   });
   function contHtml() {
     var R = window.SGLRead; if (!R) return '';
@@ -1099,13 +1093,13 @@
     document.title = 'Library \u00b7 Sola Gratia Library';
     var people = A.filter(function (a) { return !a.ref && (!LETTER || a.L === LETTER); }), refs = LETTER ? [] : A.filter(function (a) { return a.ref; });
     if (VIEW === 'list') {
-      main.innerHTML = (LETTER ? '' : contHtml()) + '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + people.map(authorRow).join('') +
+      main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + people.map(authorRow).join('') +
         (refs.length ? '<div class="grp">Bibles and reference</div>' + refs.map(authorRow).join('') : '') + '</div>';
     } else {
       // portraits only for the authors we have pictures of; everyone else is a plain name, with no placeholder circle
       var pics = people.filter(function (a) { return a.img; }), rest = people.filter(function (a) { return !a.img; });
       var names = function (l) { return '<div class="names">' + l.map(function (a) { return '<a class="row" href="' + libHref([a.id]) + '">' + esc(a.lf) + '</a>'; }).join('') + '</div>'; };
-      main.innerHTML = (LETTER ? '' : contHtml()) + (pics.length ? '<div class="faces">' + pics.map(face).join('') + '</div>' : '') +
+      main.innerHTML = (pics.length ? '<div class="faces">' + pics.map(face).join('') + '</div>' : '') +
         (rest.length ? (LETTER ? '' : '<h2 class="grp2">More authors</h2>') + names(rest) : '') +
         (refs.length ? '<h2 class="grp2">Bibles and reference</h2>' + names(refs) : '');
     }
