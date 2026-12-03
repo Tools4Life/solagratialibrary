@@ -294,40 +294,41 @@
       if (xo && yo) return x.o - y.o; if (xo !== yo) return xo ? 1 : -1;
       return (y.savedAt || y.at || 0) - (x.savedAt || x.at || 0);
     });
-    function tabs(on, edit) {
-      var t = [['saved', 'Saved'], ['completed', 'Completed' + (completed.length ? ' <small>' + completed.length + '</small>' : '')], ['history', 'History']];
-      return '<nav class="st-tabs sv-tabs" aria-label="Your books">' + t.map(function (x) { return '<a href="library.html#' + x[0] + '"' + (x[0] === on ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') +
-        '<span class="sv-sp"></span>' + (edit ? '<button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</nav>';
-    }
-    if (view && view.indexOf('stack:') === 0) {
-      var st = live[view.slice(6)];
-      var crumb = '<nav class="crumb sv-crumb" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i>';
-      if (!st) return crumb + '<span>Collection</span></nav><p class="sv-empty">This collection is gone.</p>';
-      return '<div class="sv-bar">' + crumb + '<input class="sv-name" value="' + esc(st.name) + '" aria-label="Collection name" maxlength="60" enterkeyhint="done"></nav>' +
-          '<button type="button" class="sv-del" data-del="' + st.id + '">Split</button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
-        '<div class="shelf-grid">' + st.books.map(function (r) { return card(r, 'un'); }).join('') + '</div>';
-    }
+    // Finished and History open from the Saved page, with a breadcrumb back
+    function sub(name) { return '<nav class="crumb sv-crumb sv-sub" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i><span>' + name + '</span></nav>'; }
     if (view === 'history') {
-      return tabs('history') + (hist.length ? '<div class="sv-list">' + hist.map(hrow).join('') + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
+      return sub('History') + (hist.length ? '<div class="sv-list">' + hist.map(hrow).join('') + '</div>' : '<p class="sv-empty">Books you read will be listed here, newest first.</p>');
     }
     if (view === 'completed') {
-      return tabs('completed') + (completed.length ? '<div class="shelf-grid">' + completed.map(function (r) { return card(r, 'none'); }).join('') + '</div>'
-          : '<p class="sv-empty">Books you finish, or mark as completed in the reader\u2019s \u22ef menu, will be kept here.</p>');
+      return sub('Finished') + (completed.length ? '<div class="shelf-grid">' + completed.map(function (r) { return card(r, 'none'); }).join('') + '</div>'
+          : '<p class="sv-empty">Books you finish, or mark as completed in the reader’s ⋯ menu, will be kept here.</p>');
     }
-    // floating shelves: every book and collection sits on one; anything on a shelf that's gone falls to the first
-    var SH = R.shelves(), ids = {}; SH.forEach(function (h) { ids[h.id] = []; });
-    items.forEach(function (it) { (ids[it.sh] || ids[SH[0].id]).push(it); });
-    function shelfHtml(h) {
-      var list = ids[h.id];
-      return '<section class="flt' + (list.length ? '' : ' empty') + '" data-shelf="' + h.id + '">' +
-        '<div class="flt-h">' + (h.name ? '<span class="flt-n">' + esc(h.name) + '</span>' : '') +
-          '<input class="flt-in" data-shelf-name="' + h.id + '" value="' + esc(h.name) + '" placeholder="Name this shelf" maxlength="40" enterkeyhint="done" aria-label="Shelf name">' +
-          (SH.length > 1 ? '<button type="button" class="flt-x" data-shelf-del="' + h.id + '">Remove shelf</button>' : '') + '</div>' +
-        '<div class="flt-row" data-rack="saved" data-shelf="' + h.id + '">' + list.map(function (r) { return r.stack ? stackCard(r) : card(r, 'sv'); }).join('') + '</div></section>';
+    // Now reading: books you've opened and are partway through, most recent first (saved or not)
+    var reading = hist.filter(function (r) { return !done(r); });
+    var inHist = {}; hist.forEach(function (r) { inHist[r.path] = 1; });
+    // Up next: starred books you haven't started
+    var upnext = sv.filter(function (r) { return !inHist[r.path] && !done(r); });
+    function ago2(t) { var a = ago(t); return a ? a.charAt(0).toUpperCase() + a.slice(1) : ''; }
+    function now(r) {
+      var href = BASE + enc(r.path), au = byId[r.path.split('/')[0]], cov = R.cover(r.path), t = r.t || r.path.split('/').pop();
+      var pct = r.n ? Math.max(2, Math.round(100 * r.p / r.n)) : 0;
+      return '<a class="nr" href="' + href + '">' +
+        '<span class="nr-c" data-cover="' + esc(r.path) + '">' + (cov ? '<img class="bk-img" src="' + cov + '" alt="">' : '<span class="bk-ph"><b>' + esc(t) + '</b></span>') + '</span>' +
+        '<span class="nr-b"><b>' + esc(t) + '</b>' +
+          '<span class="nr-a">' + (au ? '<span class="nr-p">' + portrait(au) + '</span>' : '') + esc(r.a || (au ? au.name : '')) + '</span>' +
+          '<span class="nr-bar"><i style="width:' + pct + '%"></i></span>' +
+          '<span class="nr-m"><span>p. ' + r.p + (r.n ? ' of ' + r.n : '') + '</span><span>' + ago2(r.at) + '</span></span></span></a>';
     }
-    return tabs('saved', shelf.length > 0) +
-      (shelf.length ? '<div class="flts">' + SH.map(shelfHtml).join('') + '<button type="button" class="flt-add">+ Add a shelf</button></div>'
-        : '<p class="sv-empty">Nothing saved yet. Tap the star beside any book in the Library, or bookmark a page in the reader, and it will sit here.</p>');
+    var NR = 3;
+    return (reading.length ? '<section class="sv-sec"><h2 class="sv-lab">Now reading</h2><div class="nr-l">' + reading.slice(0, NR).map(now).join('') + '</div>' +
+          (reading.length > NR ? '<a class="sv-more" href="library.html#history">' + (reading.length - NR) + ' more in progress ›</a>' : '') + '</section>' : '') +
+      '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Up next</h2>' + (upnext.length ? '<span class="sv-cnt">' + upnext.length + (upnext.length === 1 ? ' book' : ' books') + '</span><button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</div>' +
+        (upnext.length ? '<div class="un-g">' + upnext.map(function (r) { return card(r, 'sv'); }).join('') + '</div>'
+          : '<p class="sv-empty">Tap the star beside any book in the Library to line it up here.</p>') + '</section>' +
+      '<nav class="sv-links">' +
+        '<a href="library.html#completed"><span>Finished' + (completed.length ? ' <small>' + completed.length + '</small>' : '') + '</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
+        '<a href="library.html#history"><span>History' + (hist.length ? ' <small>' + hist.length + '</small>' : '') + '</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
+      '</nav>';
   }
   document.addEventListener('change', function (e) {
     var t = e.target; if (!t.classList || !window.SGLRead) return;
@@ -478,7 +479,7 @@
     var R = window.SGLRead, okR = false; try { okR = (localStorage.getItem('sgl-cors') || '')[0] === '1'; } catch (e) {}
     if (!R || !okR || coverBusy) return;
     // book covers on a shelf, and the small covers inside a stack tile
-    var el = document.querySelector('.bk-c[data-cover]:not([data-tried]) .bk-ph, [data-mini]:not([data-tried])'); if (!el) return;
+    var el = document.querySelector('.nr-c[data-cover]:not([data-tried]) .bk-ph, .bk-c[data-cover]:not([data-tried]) .bk-ph, [data-mini]:not([data-tried])'); if (!el) return;
     var mini = el.hasAttribute('data-mini'), a = mini ? el : el.parentNode, path = a.getAttribute(mini ? 'data-mini' : 'data-cover'); a.setAttribute('data-tried', '1'); coverBusy = true;
     import(new URL('assets/pdfjs/pdf.min.mjs', location.href).href).then(function (lib) {
       lib.GlobalWorkerOptions.workerSrc = new URL('assets/pdfjs/pdf.worker.min.mjs', location.href).href;
@@ -950,11 +951,11 @@
     if (document.activeElement !== qEl) qEl.value = q;
     lib.classList.toggle('root', !a);
     viewBtn.hidden = lettersEl.hidden = !!a || !!q.trim();
-    if (hsh.indexOf('#stack/') === 0) { hsh = '#collection/' + hsh.slice(7); try { history.replaceState(null, '', hsh); } catch (e) {} }   // old links
+    if (hsh.indexOf('#stack/') === 0 || hsh.indexOf('#collection/') === 0) { hsh = '#saved'; try { history.replaceState(null, '', hsh); } catch (e) {} }   // collections are retired
     var stk = /^#collection\/(.+)$/.exec(hsh), isSv = hsh === '#saved' || hsh === '#completed' || hsh === '#history' || !!stk;
     Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (!isSv) main.classList.remove('editing');
-    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Completed' : hsh === '#history' ? 'History' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' ? hsh.slice(1) : ''); fillCovers(); rackArrows(); ledges(); if (!keepScroll) window.scrollTo(0, 0); return; }
+    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Finished' : hsh === '#history' ? 'History' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' ? hsh.slice(1) : ''); fillCovers(); rackArrows(); ledges(); if (!keepScroll) window.scrollTo(0, 0); return; }
     if (q.trim()) viewSearch(q.trim());
     else if (a) viewAuthor(a, parts.slice(1));
     else viewRoot();
