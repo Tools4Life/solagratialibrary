@@ -386,8 +386,8 @@
           : '<p class="sv-empty">Tap + beside any book in the Library, or hold any book, to line it up here.</p>') + '</section>' +
       '<button type="button" class="sv-down" aria-label="Scroll to your lists"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m6 9 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="sv-sec sv-lists"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +
-        (LS.length ? '<div class="ln-l">' + LS.slice(0, 4).map(lrow).join('') + '</div>' +
-          (LS.length > 4 ? '<a class="sv-showmore" href="library.html#lists">Show all ' + LS.length + ' lists \u203a</a>' : '') : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
+        (LS.length ? '<div class="ln-l">' + LS.slice(0, 2).map(lrow).join('') + '</div>' +
+          (LS.length > 2 ? '<a class="sv-showmore" href="library.html#lists">Show all ' + LS.length + ' lists \u203a</a>' : '') : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
       '<nav class="sv-links">' +
         '<a href="library.html#completed"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Finished</span>' + chev + '</a>' +
         '<a href="library.html#history"><svg class="lk-i" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4.2l2.8 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>History</span>' + chev + '</a>' +
