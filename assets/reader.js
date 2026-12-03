@@ -66,7 +66,7 @@ function makeSlots() {
     d.className = 'rd-page'; d.dataset.n = i;
     d.style.aspectRatio = '1 / ' + ratio;
     d.innerHTML = '<span class="rd-num">' + i + '</span>';
-    frag.appendChild(d); slots.push({ el: d, state: 0, task: null });
+    frag.appendChild(d); slots.push({ el: d, state: 0, task: null, w: 0, h: 0 });
   }
   pagesEl.appendChild(frag);
 }
@@ -79,9 +79,13 @@ async function draw(i) {
     const pg = await doc.getPage(i);
     if (s.state !== 1) return;
     const vp1 = pg.getViewport({ scale: 1 });
-    s.el.style.aspectRatio = vp1.width + ' / ' + vp1.height;
+    s.w = vp1.width; s.h = vp1.height;
+    const trim = trimOn();
+    if (!trim || !G) s.el.style.aspectRatio = vp1.width + ' / ' + vp1.height;
     const w = s.el.clientWidth || pagesEl.clientWidth;
-    const vp = pg.getViewport({ scale: (w * DPR) / vp1.width });
+    // when trimming margins the page is shown larger, so draw it sharper
+    const zoom = trim ? (G ? 1 / (G.x1 - G.x0) : 1.45) : 1;
+    const vp = pg.getViewport({ scale: Math.min(w * DPR * zoom, 1700) / vp1.width });   // capped so an iPhone keeps up
     const c = document.createElement('canvas');
     c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
     s.task = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp });
@@ -90,6 +94,7 @@ async function draw(i) {
     const old = s.el.querySelector('canvas'); if (old) old.remove();
     s.el.appendChild(c); s.state = 2; s.task = null;
     pg.cleanup();
+    if (trim) { learn(c); crop(s); }
   } catch (e) { if (e && e.name !== 'RenderingCancelledException') console.warn(e); s.state = 0; }
 }
 function drop(i) {
@@ -98,6 +103,47 @@ function drop(i) {
   if (s.task) { try { s.task.cancel(); } catch (e) {} s.task = null; }
   const c = s.el.querySelector('canvas'); if (c) { c.width = c.height = 0; c.remove(); }
   s.state = 0;
+}
+
+/* ---------- Focus mode: trims the white margins on phones ----------
+   One crop box for the whole book (the union of the text areas found on full pages),
+   so every page is zoomed the same and stays in step. */
+let G = null;
+function trimOn() { return document.body.classList.contains('focus') && window.innerWidth < 700; }
+function bbox(c) {
+  const W = 360, H = Math.max(1, Math.round(c.height * W / c.width)), t = document.createElement('canvas');
+  t.width = W; t.height = H; const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data, rows = new Array(H).fill(0), cols = new Array(W).fill(0);
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const k = (y * W + i) * 4; if (d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11 < 215) { rows[y]++; cols[i]++; } }
+  const f = (a, n) => { let lo = -1, hi = -1; for (let i = 0; i < a.length; i++) if (a[i] >= n) { if (lo < 0) lo = i; hi = i; } return [lo, hi]; };
+  const [x0, x1] = f(cols, 3), [y0, y1] = f(rows, 3);
+  if (x0 < 0 || y0 < 0) return null;
+  return { x0: x0 / W, x1: (x1 + 1) / W, y0: y0 / H, y1: (y1 + 1) / H };
+}
+function learn(c) {
+  const b = bbox(c); if (!b || b.x1 - b.x0 < 0.25 || b.y1 - b.y0 < 0.4) return;    // skip title pages and near-empty pages
+  const pad = 0.025, n = { x0: Math.max(0, b.x0 - pad), x1: Math.min(1, b.x1 + pad), y0: Math.max(0, b.y0 - pad), y1: Math.min(1, b.y1 + pad) };
+  const g = G ? { x0: Math.min(G.x0, n.x0), x1: Math.max(G.x1, n.x1), y0: Math.min(G.y0, n.y0), y1: Math.max(G.y1, n.y1) } : n;
+  if (G && Math.abs(g.x0 - G.x0) + Math.abs(g.x1 - G.x1) + Math.abs(g.y0 - G.y0) + Math.abs(g.y1 - G.y1) < 0.004) return;
+  if (g.x1 - g.x0 > 0.97 && g.y1 - g.y0 > 0.97) { G = null; return; }               // nothing worth trimming
+  anchored(() => { G = g; slots.forEach(crop); });
+}
+function crop(s) {
+  const c = s.el.querySelector('canvas'), on = trimOn() && G, w = s.w || 1, h = s.h || ratio;
+  if (on) {
+    const cw = G.x1 - G.x0, ch = G.y1 - G.y0;
+    s.el.style.aspectRatio = (w * cw) + ' / ' + (h * ch);
+    if (c) Object.assign(c.style, { width: (100 / cw) + '%', height: (100 / ch) + '%', left: (-G.x0 / cw * 100) + '%', top: (-G.y0 / ch * 100) + '%', right: 'auto', bottom: 'auto' });
+  } else {
+    s.el.style.aspectRatio = s.w ? s.w + ' / ' + s.h : '1 / ' + ratio;
+    if (c) c.removeAttribute('style');
+  }
+}
+// keep the page you're on still while sizes above it change
+function anchored(fn) {
+  const s = slots[(current || 1) - 1], before = s ? s.el.getBoundingClientRect().top : 0;
+  fn();
+  if (s) { const d = s.el.getBoundingClientRect().top - before; if (Math.abs(d) > 1) window.scrollBy(0, d); }
 }
 
 // which page is in view: the one under a line 35% down the screen
@@ -119,26 +165,29 @@ function onScroll() {
     const n = pinN || (atEnd && window.scrollY > 0 ? total : visible());
     setPage(n);
     for (let i = 1; i <= total; i++) { if (Math.abs(i - n) <= 2) draw(i); else if (Math.abs(i - n) > 5) drop(i); }
-    if (pinN) { lastY = window.scrollY; bar.classList.remove('away'); } else autohide();
+    if (pinN) { lastY = window.scrollY; if (!focusOn()) bar.classList.remove('away'); } else autohide();
   });
 }
 function goTo(n, smooth) {
   n = Math.max(1, Math.min(total, n | 0));
   const el = slots[n - 1].el;
   window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8, behavior: smooth ? 'smooth' : 'instant' });
-  pinN = n; pinY = window.scrollY; lastY = pinY; bar.classList.remove('away');
+  pinN = n; pinY = window.scrollY; lastY = pinY; if (!focusOn()) bar.classList.remove('away');
   setPage(n); onScroll();
 }
 
 // top bar slides away while reading down, comes back on any scroll up or tap
 let lastY = 0;
+function focusOn() { return document.body.classList.contains('focus'); }
 function autohide() {
   const y = window.scrollY;
+  if (focusOn()) { lastY = y; return; }
   if (panel.hidden && jump.hidden && moreP.hidden) bar.classList.toggle('away', y > lastY + 4 && y > 80);
   if (y < lastY - 4) bar.classList.remove('away');
   lastY = y;
 }
-pagesEl.addEventListener('click', () => bar.classList.remove('away'));
+// a tap on the page brings the bar back; in Focus mode it shows and hides it
+pagesEl.addEventListener('click', () => { if (focusOn()) bar.classList.toggle('away'); else bar.classList.remove('away'); });
 
 bmBtn.addEventListener('click', () => {
   if (!total) return;
@@ -177,16 +226,21 @@ document.addEventListener('click', () => { panel.hidden = true; jump.hidden = tr
 window.addEventListener('sgl-reading', () => { if (!total) return; const n = current; current = 0; setPage(n, false); if (!panel.hidden) paintPanel(); });
 /* page style (Paper / Sepia / Night) and saving, under the ⋯ button */
 const moreBtn = $('more'), moreP = $('morep'), seg = $('seg'), saveBtn = $('save');
-const MODES = ['paper', 'sepia', 'night'];
+const MODES = ['auto', 'paper', 'sepia', 'night'];
+// Auto: Paper pages when the site is light, Night pages when it's dark
 function mode(m, keep) {
-  if (MODES.indexOf(m) < 0) m = 'paper';
-  document.body.dataset.mode = m;
+  if (MODES.indexOf(m) < 0) m = 'auto';
+  document.body.dataset.mode = m === 'auto' ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'night' : 'paper') : m;
   Array.prototype.forEach.call(seg.children, (b) => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
   if (keep) { try { localStorage.setItem('sgl-page', m); } catch (e) {} }
 }
 let m0 = ''; try { m0 = localStorage.getItem('sgl-page') || ''; } catch (e) {}
-mode(m0 || 'paper');
+mode(m0 || 'auto');
+function isDone(r) { return r.done === true || (r.done !== false && r.n && r.p >= r.n - 1); }
 function paintSave() {
+  const r = R.get(path) || {}, dn = isDone(r), db = $('done');
+  db.classList.toggle('on', !!dn); db.setAttribute('aria-pressed', dn ? 'true' : 'false');
+  db.querySelector('span').textContent = dn ? 'Completed' : 'Mark as completed';
   const on = R.isSaved && R.isSaved(path);
   saveBtn.classList.toggle('on', !!on);
   saveBtn.querySelector('span').textContent = on ? 'Saved to my library' : 'Save to my library';
@@ -200,13 +254,34 @@ moreP.addEventListener('click', (e) => {
   e.stopPropagation();
   const b = e.target.closest('[data-m]'); if (b) { mode(b.dataset.m, true); return; }
   if (e.target.closest('#save')) { engage(); R.toggleSave(path, { t: title, a: author }); paintSave(); }
+  if (e.target.closest('#focus')) setFocus(!focusOn(), true);
+  if (e.target.closest('#done')) { engage(); const r = R.get(path) || {}; R.setDone(path, !isDone(r)); paintSave(); }
 });
 window.addEventListener('sgl-reading', paintSave);
 document.addEventListener('click', () => { moreP.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); });
+/* Focus mode: bar hidden until you tap, pages edge to edge, margins trimmed on phones,
+   and real full screen where the browser allows it (not iPhone Safari) */
+function setFocus(on, user) {
+  const keep = current || page;
+  document.body.classList.toggle('focus', on);
+  $('focus').setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (user) { try { localStorage.setItem('sgl-focus', on ? '1' : '0'); } catch (e) {} }
+  bar.classList.toggle('away', on && !user);
+  if (user) {
+    const de = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (on && !fs && !/iPhone|iPod/.test(navigator.userAgent)) { const rq = de.requestFullscreen || de.webkitRequestFullscreen; if (rq) { try { const pr = rq.call(de); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }
+    if (!on && fs) { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }
+  }
+  if (!total) return;
+  for (let i = 1; i <= total; i++) { drop(i); crop(slots[i - 1]); }
+  requestAnimationFrame(() => { goTo(keep); if (on && user) setTimeout(() => { moreP.hidden = true; bar.classList.add('away'); }, 250); });
+}
+let f0 = false; try { f0 = localStorage.getItem('sgl-focus') === '1'; } catch (e) {}
+if (f0) setFocus(true, false);
 let rw = 0;
 window.addEventListener('resize', () => {
   const w = pagesEl.clientWidth; if (Math.abs(w - rw) < 2) return; rw = w;
-  const keep = current; for (let i = 1; i <= total; i++) drop(i);
+  const keep = current; for (let i = 1; i <= total; i++) { drop(i); crop(slots[i - 1]); }
   requestAnimationFrame(() => goTo(keep));
 });
 

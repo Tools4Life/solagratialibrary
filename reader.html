@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reader · Sola Gratia Library</title>
 <script>(function(){var t;try{t=localStorage.getItem('sgl-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t);if(navigator.standalone===true)document.documentElement.className+=' installed'})();</script>
-<link rel="icon" href="assets/icon.svg?v=202612031300" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612031300">
-<link rel="manifest" href="manifest.webmanifest?v=202612031300">
+<link rel="icon" href="assets/icon.svg?v=202612031430" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612031430">
+<link rel="manifest" href="manifest.webmanifest?v=202612031430">
 <meta name="theme-color" content="#0F1114">
 <meta name="apple-mobile-web-app-title" content="Sola Gratia">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=202612031300">
+<link rel="stylesheet" href="assets/style.css?v=202612031430">
 </head>
 <body data-page="reader" class="rd-body">
 <header class="rd-bar" id="bar">
@@ -30,15 +30,17 @@
 <div class="rd-panel" id="panel" hidden></div>
 <div class="rd-panel rd-more" id="morep" hidden>
 <div class="rd-ph">Page</div>
-<div class="rd-seg" id="seg" role="group" aria-label="Page style"><button type="button" data-m="paper"><i class="sw sw-paper"></i>Paper</button><button type="button" data-m="sepia"><i class="sw sw-sepia"></i>Sepia</button><button type="button" data-m="night"><i class="sw sw-night"></i>Night</button></div>
+<div class="rd-seg" id="seg" role="group" aria-label="Page style"><button type="button" data-m="auto"><i class="sw sw-auto"></i>Auto</button><button type="button" data-m="paper"><i class="sw sw-paper"></i>Paper</button><button type="button" data-m="sepia"><i class="sw sw-sepia"></i>Sepia</button><button type="button" data-m="night"><i class="sw sw-night"></i>Night</button></div>
+<button type="button" class="rd-row" id="focus" aria-pressed="false"><span>Focus mode</span><i class="tgsw" aria-hidden="true"></i></button>
+<button type="button" class="rd-row" id="done" aria-pressed="false"><span>Mark as completed</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="m6.8 10.2 2.2 2.2 4.3-4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" class="rd-row" id="save"><span>Save to my library</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5L2.8 8.1l5-.7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
 <a class="rd-row" id="orig" href="#" target="_blank" rel="noopener"><span>Open the original PDF</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M11 3.5h5.5V9M16.5 3.5 9 11M14 12.5V16a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 4 16V7a.5.5 0 0 1 .5-.5H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div>
 <form class="rd-jump" id="jump" hidden><label for="jn">Go to page</label><input id="jn" type="number" inputmode="numeric" min="1"><button type="submit">Go</button></form>
 <main class="rd-pages" id="pages" aria-live="polite"></main>
 <div class="rd-msg" id="msg" hidden></div>
-<script src="assets/data.js?v=202612031300"></script>
-<script src="assets/reading.js?v=202612031300"></script>
-<script type="module" src="assets/reader.js?v=202612031300"></script>
+<script src="assets/data.js?v=202612031430"></script>
+<script src="assets/reading.js?v=202612031430"></script>
+<script type="module" src="assets/reader.js?v=202612031430"></script>
 </body>
 </html>

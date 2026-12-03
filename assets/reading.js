@@ -51,6 +51,13 @@
       store(d);
       return i < 0;
     },
+    setDone: function (path, on) { var d = load(), r = d.files[path] || { bm: [] }; r.done = !!on; r.at = Date.now(); delete r.gone; d.files[path] = r; store(d); },
+    // your own order for the Saved shelf (newly saved books go to the front)
+    reorder: function (paths) {
+      var d = load(), now = Date.now();
+      paths.forEach(function (k, i) { var s = d.saved[k]; if (s && s.o !== i) { s.o = i; s.at = now; } });
+      store(d);
+    },
     /* personal library: saved books. Removing keeps a dated "off" record so the other device learns of it. */
     isSaved: function (path) { var s = load().saved[path]; return !!(s && s.on); },
     toggleSave: function (path, info) {
@@ -61,8 +68,13 @@
     saved: function () {
       var d = load(), s = d.saved, f = d.files;
       return Object.keys(s).filter(function (k) { return s[k].on; }).map(function (k) {
-        var r = f[k] || {}; return { path: k, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, p: r.p, n: r.n, at: r.at, bm: r.bm || [] };
-      }).sort(function (x, y) { return (y.savedAt || 0) - (x.savedAt || 0); });
+        var r = f[k] || {}; return { path: k, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, o: s[k].o, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] };
+      }).sort(function (x, y) {
+        var xo = typeof x.o === 'number', yo = typeof y.o === 'number';
+        if (xo && yo) return x.o - y.o;
+        if (xo !== yo) return xo ? 1 : -1;                // not yet placed: in front
+        return (y.savedAt || 0) - (x.savedAt || 0);
+      });
     },
     bookmarked: function () {
       var d = load(), f = d.files;
@@ -73,7 +85,7 @@
     recent: function (n) {
       var f = load().files;
       var all = Object.keys(f).filter(function (k) { return f[k].p && !f[k].gone; })
-        .map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, bm: r.bm || [] }; })
+        .map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] }; })
         .sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
       return n === 0 ? all : all.slice(0, n || 3);
     },
