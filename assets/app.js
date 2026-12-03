@@ -511,24 +511,28 @@
     }, true);
   })();
   /* Saved on a phone: the first screen ends at Up next; a small arrow says there's more */
+  // in the Home Screen app the page scrolls inside <body>, in Safari it's the window: handle both
+  function sc() { return document.documentElement.classList.contains('installed') ? document.body : (document.scrollingElement || document.documentElement); }
   function firstScreen() {
     var f = document.querySelector('.sv-first'); if (!f) return;
     f.style.minHeight = '';
     if (window.innerWidth > 600) return;
-    var top = f.getBoundingClientRect().top + window.scrollY;
+    var top = f.getBoundingClientRect().top + sc().scrollTop;
     var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - top;
     if (f.offsetHeight < h) f.style.minHeight = h + 'px';
     downArrow();
   }
   function downArrow() {
     var b = document.querySelector('.sv-down'); if (!b) return;
-    b.classList.toggle('gone', window.scrollY > 24 || document.documentElement.scrollHeight <= window.innerHeight + 4);
+    var el = sc();
+    b.classList.toggle('gone', el.scrollTop > 24 || el.scrollHeight <= el.clientHeight + 4);
   }
   window.addEventListener('scroll', downArrow, { passive: true });
+  document.body.addEventListener('scroll', downArrow, { passive: true });
   window.addEventListener('resize', firstScreen);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.sv-down'); if (!b) return;
-    var l = document.querySelector('.sv-lists'); if (l) window.scrollTo({ top: l.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
+    var l = document.querySelector('.sv-lists'), el = sc(); if (l) el.scrollTo({ top: l.getBoundingClientRect().top + el.scrollTop - 16, behavior: 'smooth' });
   });
   // a full-width ledge under every row of covers on each shelf
   function ledges() {

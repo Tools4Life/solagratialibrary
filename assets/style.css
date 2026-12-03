@@ -850,3 +850,6 @@ html.sh-open,html.sh-open body{overflow:hidden}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.sv-down{animation:none}}
 @media (max-width:600px){.sv-down{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+/* the reader scrolls the window even in the Home Screen app, so page tracking always sees it */
+html.installed body.rd-body{height:auto;overflow:visible}
+html.installed:has(body.rd-body){height:auto;overflow:visible}
