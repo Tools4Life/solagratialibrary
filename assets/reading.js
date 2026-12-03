@@ -1,14 +1,37 @@
-/* Reading progress and bookmarks, kept on this device.
-   One record per book, keyed by its path in the library ("Author/file.pdf").
-   Sync across devices will plug in here later, so every read and write goes through this file. */
+/* Reading progress and bookmarks.
+   Kept on this device, and — once you sign in with your Ops Hub account — synced through Firebase
+   to users/{uid}/solagratia/reading, so the iPhone and iPad share your place in every book.
+   One record per book, keyed by its path in the library ("Author/file.pdf"); the newer record wins. */
 (function () {
   'use strict';
-  var KEY = 'sgl-reading';
+  var KEY = 'sgl-reading', ACCT = 'sgl-acct';
+  var CFG = {
+    apiKey: 'AIzaSyDiCWrbrR1r1xR-42h3dL98EGgTU7uQ9Qc',
+    authDomain: 'ops-hub-9bebc.firebaseapp.com',
+    projectId: 'ops-hub-9bebc',
+    storageBucket: 'ops-hub-9bebc.firebasestorage.app',
+    messagingSenderId: '372678783624',
+    appId: '1:372678783624:web:939d6793d6e7196b29a53d'
+  };
+  var V = '10.12.2';
+
   function load() {
     try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) return d; } catch (e) {}
     return { v: 1, files: {} };
   }
-  function store(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function store(d, fromCloud) {
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    try { window.dispatchEvent(new Event('sgl-reading')); } catch (e) {}
+    if (!fromCloud) push();
+  }
+  // newer record wins, book by book
+  function merge(a, b) {
+    var out = {}, k;
+    for (k in a) out[k] = a[k];
+    for (k in b) if (!out[k] || (b[k] && (b[k].at || 0) > (out[k].at || 0))) out[k] = b[k];
+    return out;
+  }
+
   var R = {
     get: function (path) { return load().files[path] || null; },
     save: function (path, patch) {
@@ -24,14 +47,122 @@
       r.bm = bm; r.at = Date.now(); d.files[path] = r; store(d);
       return i < 0;
     },
-    remove: function (path) { var d = load(); delete d.files[path]; store(d); },
     recent: function (n) {
       var f = load().files;
       return Object.keys(f).map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, bm: r.bm || [] }; })
         .filter(function (r) { return r.p; })
         .sort(function (x, y) { return (y.at || 0) - (x.at || 0); })
         .slice(0, n || 3);
-    }
+    },
+    user: null,
+    // resolves once the cloud copy has been pulled in (or straight away when not signed in / offline)
+    ready: null
   };
   window.SGLRead = R;
+
+  /* ---------- sync ---------- */
+  var F = null, ref = null, pushT = 0, readyFn = null, unsub = null;
+  R.ready = new Promise(function (res) { readyFn = res; });
+  function done() { if (readyFn) { readyFn(); readyFn = null; } }
+
+  function push() {
+    if (!ref) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(function () {
+      F.fs.setDoc(ref, { v: 1, files: load().files, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
+    }, 1200);
+  }
+
+  function boot() {
+    if (F) return F.p;
+    F = {};
+    F.p = Promise.all([
+      import('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js')
+    ]).then(function (m) {
+      F.app = m[0].initializeApp(CFG, 'solagratia');
+      F.au = m[1]; F.fs = m[2];
+      F.auth = m[1].getAuth(F.app);
+      F.db = m[2].getFirestore(F.app);
+      m[1].onAuthStateChanged(F.auth, function (u) {
+        if (unsub) { unsub(); unsub = null; }
+        R.user = u ? { email: u.email } : null;
+        if (!u) { ref = null; try { localStorage.removeItem(ACCT); } catch (e) {} done(); paint(); return; }
+        try { localStorage.setItem(ACCT, '1'); } catch (e) {}
+        ref = F.fs.doc(F.db, 'users', u.uid, 'solagratia', 'reading');
+        var first = true;
+        unsub = F.fs.onSnapshot(ref, function (snap) {
+          var remote = (snap.exists() && snap.data().files) || {}, local = load().files, m = merge(local, remote);
+          var changed = JSON.stringify(m) !== JSON.stringify(local), behind = JSON.stringify(m) !== JSON.stringify(remote);
+          if (changed) store({ v: 1, files: m }, true);
+          if (first && behind) push();          // this device had reading the cloud didn't
+          if (first) { first = false; done(); }
+          paint();
+        }, function (e) { console.warn('sync', e); done(); });
+        paint();
+      });
+    }).catch(function (e) { console.warn('sync unavailable', e); done(); });
+    setTimeout(done, 2500);                       // never hold the reader up for long
+    return F.p;
+  }
+  var was = false; try { was = localStorage.getItem(ACCT) === '1'; } catch (e) {}
+  if (was) boot(); else done();
+
+  /* ---------- account button in the menu (discreet, next to the light/dark switch) ---------- */
+  var ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 16.5c.9-2.8 3.3-4.4 6.2-4.4s5.3 1.6 6.2 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var btn = null, box = null;
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function paint() {
+    if (!btn) return;
+    btn.classList.toggle('on', !!R.user);
+    var l = R.user ? 'Signed in, reading syncs' : 'Sign in to sync your reading';
+    btn.setAttribute('aria-label', l); btn.title = l;
+    var t = btn.querySelector('.acl'); if (t) t.textContent = R.user ? 'Synced' : 'Sign in';
+    if (box && !box.hidden) fill();
+  }
+  function fill() {
+    if (R.user) {
+      box.innerHTML = '<p class="ac-t">Signed in as <b>' + esc(R.user.email || '') + '</b></p><p class="ac-s">Your place in each book and your bookmarks follow you between devices.</p><button type="button" class="ac-out">Sign out</button>';
+      return;
+    }
+    box.innerHTML = '<form class="ac-f"><p class="ac-t">Sign in to sync your reading</p><p class="ac-s">Use your Ops Hub email and password.</p>' +
+      '<input type="email" name="e" autocomplete="username" placeholder="Email" required>' +
+      '<input type="password" name="p" autocomplete="current-password" placeholder="Password" required>' +
+      '<button type="submit">Sign in</button><p class="ac-err" hidden></p></form>';
+  }
+  function setup() {
+    var nav = document.querySelector('.nav'), tg = nav && nav.querySelector('.tg');
+    if (!nav || !tg) return;
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ac'; btn.innerHTML = ICON + '<span class="acl"></span>';
+    nav.insertBefore(btn, tg);
+    box = document.createElement('div'); box.className = 'ac-box'; box.hidden = true;
+    document.body.appendChild(box);
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      box.hidden = !box.hidden;
+      if (!box.hidden) { fill(); var r = btn.getBoundingClientRect(); box.style.top = Math.max(8, r.bottom + 8) + 'px'; box.style.right = Math.max(16, document.documentElement.clientWidth - r.right - 8) + 'px'; var i = box.querySelector('input'); if (i && window.matchMedia('(hover:hover)').matches) i.focus(); }
+    });
+    box.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target.closest('.ac-out')) { boot().then(function () { return F.au.signOut(F.auth); }).then(function () { box.hidden = true; }); }
+    });
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, err = f.querySelector('.ac-err'), b = f.querySelector('button');
+      b.disabled = true; b.textContent = 'Signing in…'; err.hidden = true;
+      boot().then(function () {
+        if (!F.au) throw new Error('offline');
+        return F.au.signInWithEmailAndPassword(F.auth, f.e.value.trim(), f.p.value);
+      }).then(function () { box.hidden = true; }).catch(function (x) {
+        var c = (x && x.code) || '';
+        err.textContent = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c) ? 'That email and password didn’t match.' : c === 'auth/too-many-requests' ? 'Too many tries. Wait a minute and try again.' : 'Couldn’t reach the sign-in service. Check your connection.';
+        err.hidden = false; b.disabled = false; b.textContent = 'Sign in';
+      });
+    });
+    document.addEventListener('click', function () { if (box) box.hidden = true; });
+    paint();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 })();

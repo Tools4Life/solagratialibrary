@@ -444,3 +444,25 @@ html.installed .rd-bar{padding-top:calc(env(safe-area-inset-top) + 10px)}
 .cont a:hover b{color:var(--acc)}
 .rd-body{scroll-behavior:auto}html:has(.rd-body){scroll-behavior:auto}
 @media (max-width:900px){.cont{padding:4px 20px 0}}
+/* account (sync) button and its card */
+.ac{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mut3);cursor:pointer;margin-right:-20px;transition:color .15s ease}
+.ac:hover{color:var(--acc)}
+.ac.on{color:var(--acc)}
+.acl{display:none}
+.ac-box{position:fixed;right:16px;z-index:50;width:min(300px,calc(100vw - 32px));padding:16px;background:var(--field);border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}
+.ac-box[hidden]{display:none}
+.ac-f{display:flex;flex-direction:column;gap:8px}
+.ac-t{font-size:15px;font-weight:600;color:var(--fg);word-break:break-word}
+.ac-s{font-size:13px;color:var(--mut3);line-height:1.45}
+.ac-box input{height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--fg);font:16px Manrope,system-ui,sans-serif}
+.ac-box button{height:44px;margin-top:4px;border:0;border-radius:10px;background:var(--acc);color:#0F1114;font:600 15px Manrope,system-ui,sans-serif;cursor:pointer}
+.ac-box button:disabled{opacity:.6}
+.ac-box .ac-out{background:none;border:1px solid var(--line2);color:var(--fg)}
+.ac-err{font-size:13px;color:#E5484D}
+.ac-err[hidden]{display:none}
+@media (max-width:600px){
+  .nav .ac{width:auto;height:48px;margin:6px 0 0;padding:0 14px;justify-content:flex-start;gap:12px;border-radius:9px;border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0;color:var(--mut2);font:600 16px Manrope,system-ui,sans-serif}
+  .nav .ac.on{color:var(--acc)}
+  .nav .ac + .tg{margin-top:0;border-top:0}
+  .acl{display:inline}
+}

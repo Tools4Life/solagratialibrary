@@ -201,6 +201,15 @@
       location.href = 'reader.html?f=' + encodeURIComponent(path) + (pm ? '&p=' + pm[1] : '') + '&t=' + encodeURIComponent(au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''));
     }, true);
   })();
+  // reading synced from the other device: refresh the Continue reading list in place
+  window.addEventListener('sgl-reading', function () {
+    var c = document.querySelector('.cont'), h = contHtml();
+    if (c) { if (h) c.outerHTML = h; else c.remove(); }
+    else if (h && page === 'library') {
+      var lb = document.getElementById('lib'), m = document.getElementById('main'), all = document.querySelector('#letters [data-l=""]');
+      if (lb && m && lb.classList.contains('root') && !/^#q=/.test(location.hash) && (!all || all.getAttribute('aria-pressed') === 'true')) m.insertAdjacentHTML('afterbegin', h);
+    }
+  });
   function contHtml() {
     var R = window.SGLRead; if (!R) return '';
     var list = R.recent(3); if (!list.length) return '';

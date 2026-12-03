@@ -168,6 +168,8 @@ jump.addEventListener('click', (e) => e.stopPropagation());
 jump.addEventListener('submit', (e) => { e.preventDefault(); jump.hidden = true; jn.blur(); goTo(parseInt(jn.value, 10) || current); });
 document.addEventListener('click', () => { panel.hidden = true; jump.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); });
 
+// a bookmark added on the other device shows up here too
+window.addEventListener('sgl-reading', () => { if (!total) return; const n = current; current = 0; setPage(n, false); if (!panel.hidden) paintPanel(); });
 let rw = 0;
 window.addEventListener('resize', () => {
   const w = pagesEl.clientWidth; if (Math.abs(w - rw) < 2) return; rw = w;
@@ -188,6 +190,8 @@ window.addEventListener('resize', () => {
   total = doc.numPages;
   try { const p1 = await doc.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; } catch (e) {}
   makeSlots(); rw = pagesEl.clientWidth;
+  // signed in on another device? wait briefly for the synced copy before picking the page
+  if (!qs.get('p') && R.ready) { await R.ready; const fresh = R.get(path); if (fresh && fresh.p) page = fresh.p; }
   page = Math.max(1, Math.min(total, page));
   R.save(path, { t: title, a: author, p: page, n: total });
   current = 0;
