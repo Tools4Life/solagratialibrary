@@ -370,7 +370,7 @@
       (reading.length > 1 ? '<section class="sv-sec sv-also"><div class="sv-lab-row"><h2 class="sv-lab">Also reading</h2>' +
           (reading.length > 1 + ALSO ? '<a class="sv-more" href="library.html#history">' + (reading.length - 1 - ALSO) + ' more \u203a</a>' : '') + '</div>' + reading.slice(1, 1 + ALSO).map(also).join('') + '</section>' : '') +
       '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Up next</h2>' + (upnext.length ? '<span class="sv-cnt">' + upnext.length + (upnext.length === 1 ? ' book' : ' books') + '</span><button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</div>' +
-        (upnext.length ? '<div class="un-g">' + upnext.map(function (r) { return card(r, 'sv'); }).join('') + '</div>'
+        (upnext.length ? '<div class="un-g row-s">' + upnext.map(function (r) { return card(r, 'sv'); }).join('') + '</div>'
           : '<p class="sv-empty">Tap the star beside any book in the Library to line it up here.</p>') + '</section>' +
       '<button type="button" class="sv-down" aria-label="Scroll to your lists"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m6 9 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="sv-sec sv-lists"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +

@@ -853,3 +853,11 @@ html.sh-open,html.sh-open body{overflow:hidden}
 /* the reader scrolls the window even in the Home Screen app, so page tracking always sees it */
 html.installed body.rd-body{height:auto;overflow:visible}
 html.installed:has(body.rd-body){height:auto;overflow:visible}
+/* Up next: one row you swipe across; a sliver of the next cover shows there's more */
+.un-g.row-s{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px;margin:0}
+.un-g.row-s .bk{flex:0 0 calc((100% - 36px) / 4.35);width:auto;scroll-snap-align:start}
+@media (min-width:601px){.un-g.row-s .bk{flex:0 0 120px}}
+@media (max-width:900px){.sv-sec .un-g.row-s{margin:0 -20px;padding:2px 20px 6px;scroll-padding:0 20px}.un-g.row-s .bk{flex-basis:calc((100% - 76px) / 4.35)}}
+.editing .un-g.row-s{padding-top:4px}
+.un-g.row-s .bk{min-width:0}.un-g.row-s .bk-t{min-width:0;overflow:hidden}.un-g.row-s .bk-t b{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.un-g.row-s .bk{flex:0 0 74px}}
