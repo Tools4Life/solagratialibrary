@@ -622,3 +622,4 @@ body.focus .rd-page{box-shadow:none}
 .editing .stk .bk-t{display:none}
 .editing .stk-in{display:block}
 .sv-list .fr{grid-template-columns:minmax(0,1fr) 70px 44px}.sv-list .fr .ty{display:none}@media (max-width:900px){.sv-list .fr{grid-template-columns:minmax(0,1fr) 44px}}
+html,body{touch-action:manipulation}   /* no double-tap zoom on phones; pinch to zoom still works */
