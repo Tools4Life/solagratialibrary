@@ -244,6 +244,7 @@
     var on = window.SGLRead.toggleSave(path, { t: au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''), a: au ? au.name : path.split('/')[0] });
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from Saved' : 'Save to my library'); b.title = on ? 'Saved' : 'Save';
   }, true);
+  var SV_SHOW = { hist: 40, lists: false };   // how much of History/Finished and Lists is open
   function savedHtml(view) {
     var R = window.SGLRead; if (!R) return '';
     var sv = R.saved();
@@ -288,9 +289,11 @@
     }
     // History grouped by when you last read: Today, Yesterday, This week, Earlier
     function histHtml(list) {
+      var more = list.length - SV_SHOW.hist; list = list.slice(0, SV_SHOW.hist);
       var d0 = new Date(); d0.setHours(0, 0, 0, 0); var t0 = d0.getTime(), groups = [['Today', []], ['Yesterday', []], ['This week', []], ['Earlier', []]];
       list.forEach(function (r) { var a = r.at || 0, g = a >= t0 ? 0 : a >= t0 - 864e5 ? 1 : a >= t0 - 6 * 864e5 ? 2 : 3; groups[g][1].push(r); });
-      return groups.filter(function (g) { return g[1].length; }).map(function (g) { return '<section class="hg"><h2 class="sv-lab">' + g[0] + '</h2>' + g[1].map(hrow).join('') + '</section>'; }).join('');
+      return groups.filter(function (g) { return g[1].length; }).map(function (g) { return '<section class="hg"><h2 class="sv-lab">' + g[0] + '</h2>' + g[1].map(hrow).join('') + '</section>'; }).join('') +
+        (more > 0 ? '<button type="button" class="sv-showmore" data-more="hist">Show ' + Math.min(more, 40) + ' more <small>of ' + more + '</small></button>' : '');
     }
     // a stack: up to four covers in a 2×2 tile, like a folder on the iPhone
     function stackCard(st) {
@@ -361,7 +364,7 @@
     }
     // a list: up to three covers fanned, its name and how many books
     function lrow(l) {
-      var fan = l.items.slice(-3).map(function (x, k) { return '<span class="ln-f" style="left:' + (k * 15) + 'px;transform:rotate(' + ((k - 1) * 4) + 'deg)">' + cov(x, 'ln-cv') + '</span>'; }).join('');
+      var fan = l.items.slice(-3).map(function (x, k) { return '<span class="ln-f" style="left:' + (k * 15) + 'px;transform:rotate(' + ((k - 1) * 4) + 'deg)">' + cov(x, 'ln-cv') + '</span>'; }).join('') || '<span class="ln-f ln-e"></span>';
       return '<a class="ln" href="library.html#list/' + l.id + '"><span class="ln-fan">' + fan + '</span><span class="ln-b"><b>' + esc(l.name) + '</b><span>' + l.items.length + (l.items.length === 1 ? ' book' : ' books') + '</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
     }
     var chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -369,12 +372,13 @@
     return '<div class="sv-first">' + (reading.length ? hero(reading[0]) : '') +
       (reading.length > 1 ? '<section class="sv-sec sv-also"><div class="sv-lab-row"><h2 class="sv-lab">Also reading</h2>' +
           (reading.length > 1 + ALSO ? '<a class="sv-more" href="library.html#history">' + (reading.length - 1 - ALSO) + ' more \u203a</a>' : '') + '</div>' + reading.slice(1, 1 + ALSO).map(also).join('') + '</section>' : '') +
-      '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Up next</h2>' + (upnext.length ? '<span class="sv-cnt">' + upnext.length + (upnext.length === 1 ? ' book' : ' books') + '</span><button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</div>' +
+      '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Up next</h2>' + (upnext.length ? '<span class="sv-cnt">' + upnext.length + (upnext.length === 1 ? ' book' : ' books') + '</span><span class="un-nav"><button type="button" data-dir="-1" aria-label="Scroll left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 3-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-dir="1" aria-label="Scroll right"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</div>' +
         (upnext.length ? '<div class="un-g row-s">' + upnext.map(function (r) { return card(r, 'sv'); }).join('') + '</div>'
           : '<p class="sv-empty">Tap the star beside any book in the Library to line it up here.</p>') + '</section>' +
       '<button type="button" class="sv-down" aria-label="Scroll to your lists"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m6 9 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="sv-sec sv-lists"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +
-        (LS.length ? '<div class="ln-l">' + LS.map(lrow).join('') + '</div>' : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
+        (LS.length ? '<div class="ln-l">' + LS.slice(0, SV_SHOW.lists ? LS.length : 4).map(lrow).join('') + '</div>' +
+          (LS.length > 4 ? '<button type="button" class="sv-showmore" data-more="lists">' + (SV_SHOW.lists ? 'Show fewer' : 'Show all ' + LS.length + ' lists') + '</button>' : '') : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
       '<nav class="sv-links">' +
         '<a href="library.html#completed"><span>Finished' + (completed.length ? ' <small>' + completed.length + '</small>' : '') + '</span>' + chev + '</a>' +
         '<a href="library.html#history"><span>History' + (hist.length ? ' <small>' + hist.length + '</small>' : '') + '</span>' + chev + '</a>' +
@@ -394,6 +398,10 @@
   document.addEventListener('click', function (e) {
     var ed = e.target.closest ? e.target.closest('.sv-edit') : null;
     if (ed) { var on = ed.getAttribute('aria-pressed') !== 'true'; ed.setAttribute('aria-pressed', on); ed.textContent = on ? 'Done' : 'Edit'; document.getElementById('main').classList.toggle('editing', on); ledges(); return; }
+    var sm = e.target.closest ? e.target.closest('.sv-showmore') : null;
+    if (sm) { if (sm.getAttribute('data-more') === 'hist') SV_SHOW.hist += 40; else SV_SHOW.lists = !SV_SHOW.lists; var m = document.getElementById('main'); m.innerHTML = savedHtml(location.hash === '#completed' || location.hash === '#history' ? location.hash.slice(1) : ''); fillCovers(); unNav(); return; }
+    var un = e.target.closest ? e.target.closest('.un-nav button') : null;
+    if (un) { var ur = un.closest('.sv-sec').querySelector('.row-s'); ur.scrollBy({ left: +un.getAttribute('data-dir') * ur.clientWidth * 0.9, behavior: 'smooth' }); return; }
     var nb = e.target.closest ? e.target.closest('.rack-nav button') : null;
     if (nb) { var row = nb.closest('.rack').querySelector('.row-s'); row.scrollBy({ left: +nb.getAttribute('data-dir') * row.clientWidth * 0.85, behavior: 'smooth' }); }
   });
@@ -557,7 +565,16 @@
     });
   }
   window.addEventListener('resize', function () { if (document.querySelector('.flt-row')) ledges(); });
-  function rackArrows() {
+  function unNav() {
+    Array.prototype.forEach.call(document.querySelectorAll('.un-nav'), function (nv) {
+      var row = nv.closest('.sv-sec').querySelector('.row-s'), b = nv.querySelectorAll('button'); if (!row) return;
+      function upd() { var over = row.scrollWidth > row.clientWidth + 4; nv.classList.toggle('none', !over); b[0].disabled = row.scrollLeft < 4; b[1].disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }
+      if (!row.dataset.nav) { row.dataset.nav = 1; row.addEventListener('scroll', upd, { passive: true }); }
+      upd(); setTimeout(upd, 300);
+    });
+  }
+  window.addEventListener('resize', function () { unNav(); });
+  function rackArrows() { unNav();
     Array.prototype.forEach.call(document.querySelectorAll('.rack'), function (rk) {
       var row = rk.querySelector('.row-s'), b = rk.querySelectorAll('.rack-nav button'); if (b.length < 2) return;
       function upd() { b[0].disabled = row.scrollLeft < 4; b[1].disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; }

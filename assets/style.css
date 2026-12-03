@@ -896,3 +896,18 @@ html.installed:has(body.rd-body){height:auto;overflow:visible}
   .main.svm:has(.sv-first .hero-b) .un-g.row-s .bk{flex:0 0 calc((100% - 42px) / 4.35)}
   .main.svm .sv-first .sv-down{display:none}
 }
+/* Up next arrows on computers; the row scrolls by arrow, not by fighting the trackpad */
+.un-nav{display:none;gap:6px;margin-left:4px}
+.un-nav button{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:50%;background:none;color:var(--fg);cursor:pointer;padding:0}
+.un-nav button:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.un-nav button:disabled{opacity:.3;cursor:default}
+@media (hover:hover) and (pointer:fine){
+  .un-nav{display:flex}.un-nav.none{display:none}
+  .un-g.row-s{scroll-snap-type:none;scrollbar-width:none;overscroll-behavior-x:contain}
+  .un-g.row-s::-webkit-scrollbar{display:none}
+}
+/* Show all lists / Show more history */
+.sv-showmore{align-self:flex-start;margin-top:6px;padding:8px 0;border:0;background:none;color:var(--acc);font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.sv-showmore small{font-weight:500;color:var(--mut3);margin-left:4px}
+.hl .sv-showmore{margin-top:14px}
+.ln-e{left:15px;aspect-ratio:3/4;border:1.5px dashed var(--line2);border-radius:4px}
