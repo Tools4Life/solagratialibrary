@@ -504,3 +504,5 @@ body[data-mode="night"]{background:#0B0C0E}
   .nav a.nv-sv{gap:12px}
   .nav a.nv-sv[aria-current] .nv-i{color:var(--acc)}
 }
+.fr .hx{cursor:pointer;font-size:22px;line-height:1;color:var(--mut3);border-radius:50%;height:40px}
+.fr .hx:hover,.fr:hover .hx:hover{color:var(--acc);background:var(--field)}

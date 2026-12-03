@@ -193,7 +193,7 @@
     }
     document.addEventListener('click', function (e) {
       if (!ok || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (e.target.closest && e.target.closest('[data-sv]')) return;   // the save star, not the book
+      if (e.target.closest && e.target.closest('[data-sv],[data-hx]')) return;   // the star or ×, not the book
       var l = e.target.closest ? e.target.closest('a[href]') : null; if (!l) return;
       var href = l.getAttribute('href') || ''; if (href.indexOf(BASE) !== 0) return;
       var hp = href.slice(BASE.length).split('#'), path = hp[0].split('/').map(function (x) { try { return decodeURIComponent(x); } catch (er) { return x; } }).join('/');
@@ -209,6 +209,8 @@
     return '<span class="dl sv' + (on ? ' on' : '') + '" data-sv="' + esc(path) + '" role="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from Saved' : 'Save to my library') + '" title="' + (on ? 'Saved' : 'Save') + '">' + I.star + '</span>';
   }
   document.addEventListener('click', function (e) {
+    var hx = e.target.closest ? e.target.closest('[data-hx]') : null;
+    if (hx && window.SGLRead) { e.preventDefault(); e.stopPropagation(); window.SGLRead.hide(hx.getAttribute('data-hx')); return; }
     var b = e.target.closest ? e.target.closest('[data-sv]') : null; if (!b || !window.SGLRead) return;
     e.preventDefault(); e.stopPropagation();
     var path = b.getAttribute('data-sv'), au = byId[path.split('/')[0]], n = path.split('/').pop();
@@ -225,9 +227,23 @@
       return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? r.n + ' pp.' : '') + '</span>' + svCell(r.path) + '</a>' +
         (r.bm.length ? '<div class="bmk">' + r.bm.map(function (p) { return '<a href="' + href + '#page=' + p + '">p. ' + p + '</a>'; }).join('') + '</div>' : '');
     }
+    function ago(t) {
+      if (!t) return '';
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      var days = Math.floor((d0.getTime() - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+      if (days <= 0) return 'today'; if (days === 1) return 'yesterday'; if (days < 7) return days + ' days ago';
+      return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(t).getFullYear() === d0.getFullYear() ? undefined : 'numeric' });
+    }
+    function hrow(r) {
+      var href = BASE + enc(r.path), bits = [esc(r.a || r.path.split('/')[0]), 'p. ' + r.p + (r.n ? ' of ' + r.n : ''), ago(r.at)];
+      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' \u00b7 ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? Math.round(100 * r.p / r.n) + '%' : '') + '</span>' +
+        '<span class="dl hx" data-hx="' + esc(r.path) + '" role="button" aria-label="Remove from history" title="Remove from history">\u00d7</span></a>';
+    }
+    var hist = R.history();
     return '<h1 class="sv-h">Saved</h1>' +
       (sv.length ? '<div class="sv-list">' + sv.map(row).join('') + '</div>' : '<p class="sv-empty">Nothing saved yet. Tap the star beside any book in the Library, or in the reader, to keep it here.</p>') +
-      (bk.length ? '<div class="grp">Bookmarked, not saved</div><div class="sv-list">' + bk.map(row).join('') + '</div>' : '');
+      (bk.length ? '<div class="grp">Bookmarked, not saved</div><div class="sv-list">' + bk.map(row).join('') + '</div>' : '') +
+      (hist.length ? '<div class="grp">History</div><div class="sv-list">' + hist.map(hrow).join('') + '</div>' : '');
   }
   // reading synced from the other device: refresh the Continue reading list in place
   window.addEventListener('sgl-reading', function () {

@@ -37,6 +37,7 @@
     save: function (path, patch) {
       var d = load(), r = d.files[path] || { bm: [] };
       for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) r[k] = patch[k];
+      if (patch.p) delete r.gone;                 // reading it again brings it back into history
       r.at = Date.now();
       d.files[path] = r; store(d); return r;
     },
@@ -68,11 +69,14 @@
     },
     recent: function (n) {
       var f = load().files;
-      return Object.keys(f).map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, bm: r.bm || [] }; })
-        .filter(function (r) { return r.p; })
-        .sort(function (x, y) { return (y.at || 0) - (x.at || 0); })
-        .slice(0, n || 3);
+      var all = Object.keys(f).filter(function (k) { return f[k].p && !f[k].gone; })
+        .map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, bm: r.bm || [] }; })
+        .sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+      return n === 0 ? all : all.slice(0, n || 3);
     },
+    history: function () { return R.recent(0); },
+    // take a book out of history (and Continue reading); its page and bookmarks are kept
+    hide: function (path) { var d = load(), r = d.files[path]; if (!r) return; r.gone = true; r.at = Date.now(); store(d); },
     user: null,
     // resolves once the cloud copy has been pulled in (or straight away when not signed in / offline)
     ready: null
