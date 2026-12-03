@@ -285,7 +285,7 @@
     var seen = {}, completed = sv.concat(hist).filter(function (r) { if (!done(r) || seen[r.path]) return false; seen[r.path] = 1; return true; })
       .sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
     // shelf items: stacks and the books not in a stack, in your order
-    var live = {}; R.stacks().forEach(function (g) { live[g.id] = { id: g.id, name: g.name, o: g.o, at: g.at, stack: true, books: [] }; });
+    var live = {}; R.stacks().forEach(function (g) { live[g.id] = { id: g.id, name: g.name, o: g.o, sh: g.sh, at: g.at, stack: true, books: [] }; });   // sh: which shelf it sits on
     var items = [];
     shelf.forEach(function (r) { if (r.g && live[r.g]) live[r.g].books.push(r); else items.push(r); });
     Object.keys(live).forEach(function (k) { if (live[k].books.length) items.push(live[k]); });
