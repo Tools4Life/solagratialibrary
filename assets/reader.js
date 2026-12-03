@@ -223,6 +223,12 @@ window.addEventListener('resize', () => {
   total = doc.numPages;
   try { const p1 = await doc.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; } catch (e) {}
   makeSlots(); rw = pagesEl.clientWidth;
+  // keep a small picture of the first page for the Saved shelf
+  if (R.setCover && !R.cover(path)) doc.getPage(1).then((p1) => {
+    const v = p1.getViewport({ scale: 1 }), vp = p1.getViewport({ scale: 300 / v.width }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    return p1.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp }).promise.then(() => R.setCover(path, c.toDataURL('image/jpeg', 0.72)));
+  }).catch(() => {});
   // signed in on another device? wait briefly for the synced copy before picking the page
   if (!qs.get('p') && R.ready) { await R.ready; const fresh = R.get(path); if (fresh && fresh.p) page = fresh.p; }
   page = Math.max(1, Math.min(total, page));

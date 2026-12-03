@@ -219,14 +219,7 @@
   }, true);
   function savedHtml() {
     var R = window.SGLRead; if (!R) return '';
-    var sv = R.saved(), bk = R.bookmarked();
-    function row(r) {
-      var bits = [esc(r.a || r.path.split('/')[0])];
-      if (r.p) bits.push('p. ' + r.p + (r.n ? ' of ' + r.n : ''));
-      var href = BASE + enc(r.path);
-      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? r.n + ' pp.' : '') + '</span>' + svCell(r.path) + '</a>' +
-        (r.bm.length ? '<div class="bmk">' + r.bm.map(function (p) { return '<a href="' + href + '#page=' + p + '">p. ' + p + '</a>'; }).join('') + '</div>' : '');
-    }
+    var sv = R.saved();
     function ago(t) {
       if (!t) return '';
       var d0 = new Date(); d0.setHours(0, 0, 0, 0);
@@ -234,20 +227,55 @@
       if (days <= 0) return 'today'; if (days === 1) return 'yesterday'; if (days < 7) return days + ' days ago';
       return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(t).getFullYear() === d0.getFullYear() ? undefined : 'numeric' });
     }
+    // a shelf of saved books: first page as the cover, the author's portrait tucked on it
+    function card(r) {
+      var href = BASE + enc(r.path), au = byId[r.path.split('/')[0]], cov = R.cover(r.path), t = r.t || r.path.split('/').pop();
+      var pct = r.p && r.n ? Math.max(2, Math.round(100 * r.p / r.n)) : 0;
+      return '<div class="bk">' +
+        '<a class="bk-c" href="' + href + '" data-cover="' + esc(r.path) + '">' +
+          (cov ? '<img class="bk-img" src="' + cov + '" alt="">' : '<span class="bk-ph"><b>' + esc(t) + '</b><i>' + esc(r.a || '') + '</i></span>') +
+          (au ? '<span class="bk-au">' + portrait(au) + '</span>' : '') +
+          (pct ? '<span class="bk-pr"><i style="width:' + pct + '%"></i></span>' : '') +
+        '</a>' + svCell(r.path) +
+        '<a class="bk-t" href="' + href + '"><b>' + esc(t) + '</b><span>' + esc(r.a || '') + (r.p ? ' · p. ' + r.p + (r.n ? ' of ' + r.n : '') : '') + '</span></a>' +
+        (r.bm.length ? '<div class="bmk">' + r.bm.slice(0, 4).map(function (p) { return '<a href="' + href + '#page=' + p + '" title="Bookmarked page ' + p + '">p. ' + p + '</a>'; }).join('') + (r.bm.length > 4 ? '<span>+' + (r.bm.length - 4) + '</span>' : '') + '</div>' : '') +
+      '</div>';
+    }
     function hrow(r) {
       var href = BASE + enc(r.path), bits = [esc(r.a || r.path.split('/')[0]), 'p. ' + r.p + (r.n ? ' of ' + r.n : ''), ago(r.at)];
-      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' \u00b7 ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? Math.round(100 * r.p / r.n) + '%' : '') + '</span>' +
-        '<span class="dl hx" data-hx="' + esc(r.path) + '" role="button" aria-label="Remove from history" title="Remove from history">\u00d7</span></a>';
+      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? Math.round(100 * r.p / r.n) + '%' : '') + '</span>' +
+        '<span class="dl hx" data-hx="' + esc(r.path) + '" role="button" aria-label="Remove from history" title="Remove from history">×</span></a>';
     }
     var hist = R.history();
     return '<h1 class="sv-h">Saved</h1>' +
-      (sv.length ? '<div class="sv-list">' + sv.map(row).join('') + '</div>' : '<p class="sv-empty">Nothing saved yet. Tap the star beside any book in the Library, or in the reader, to keep it here.</p>') +
-      (bk.length ? '<div class="grp">Bookmarked, not saved</div><div class="sv-list">' + bk.map(row).join('') + '</div>' : '') +
+      (sv.length ? '<div class="shelf">' + sv.map(card).join('') + '</div>' : '<p class="sv-empty">Nothing saved yet. Tap the star beside any book in the Library, or bookmark a page in the reader, and it will sit here.</p>') +
       (hist.length ? '<div class="grp">History</div><div class="sv-list">' + hist.map(hrow).join('') + '</div>' : '');
+  }
+  // covers this device hasn't drawn yet: draw the first page, one book at a time
+  var coverBusy = false;
+  function fillCovers() {
+    var R = window.SGLRead, okR = false; try { okR = (localStorage.getItem('sgl-cors') || '')[0] === '1'; } catch (e) {}
+    if (!R || !okR || coverBusy) return;
+    var el = document.querySelector('.bk-c[data-cover]:not([data-tried]) .bk-ph'); if (!el) return;
+    var a = el.parentNode, path = a.getAttribute('data-cover'); a.setAttribute('data-tried', '1'); coverBusy = true;
+    import(new URL('assets/pdfjs/pdf.min.mjs', location.href).href).then(function (lib) {
+      lib.GlobalWorkerOptions.workerSrc = new URL('assets/pdfjs/pdf.worker.min.mjs', location.href).href;
+      return lib.getDocument({ url: BASE + enc(path), disableAutoFetch: true, rangeChunkSize: 262144 }).promise;
+    }).then(function (doc) {
+      return doc.getPage(1).then(function (p1) {
+        var v = p1.getViewport({ scale: 1 }), vp = p1.getViewport({ scale: 300 / v.width }), c = document.createElement('canvas');
+        c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        return p1.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp }).promise.then(function () {
+          var u = c.toDataURL('image/jpeg', 0.72); R.setCover(path, u);
+          var ph = a.querySelector('.bk-ph'); if (ph) ph.outerHTML = '<img class="bk-img" src="' + u + '" alt="">';
+          doc.destroy();
+        });
+      });
+    }).catch(function () {}).then(function () { coverBusy = false; fillCovers(); });
   }
   // reading synced from the other device: refresh the Continue reading list in place
   window.addEventListener('sgl-reading', function () {
-    if (page === 'library' && location.hash === '#saved') { var mm = document.getElementById('main'); if (mm) mm.innerHTML = savedHtml(); return; }
+    if (page === 'library' && location.hash === '#saved') { var mm = document.getElementById('main'); if (mm) { mm.innerHTML = savedHtml(); fillCovers(); } return; }
     var c = document.querySelector('.cont'), h = contHtml();
     if (c) { if (h) c.outerHTML = h; else c.remove(); }
     else if (h && page === 'library') {
@@ -700,7 +728,7 @@
     viewBtn.hidden = lettersEl.hidden = !!a || !!q.trim();
     var isSv = hsh === '#saved';
     Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
-    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = 'Saved \u00b7 Sola Gratia Library'; main.innerHTML = savedHtml(); if (!keepScroll) window.scrollTo(0, 0); return; }
+    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = 'Saved \u00b7 Sola Gratia Library'; main.innerHTML = savedHtml(); fillCovers(); if (!keepScroll) window.scrollTo(0, 0); return; }
     if (q.trim()) viewSearch(q.trim());
     else if (a) viewAuthor(a, parts.slice(1));
     else viewRoot();

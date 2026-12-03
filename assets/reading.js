@@ -45,7 +45,10 @@
       var d = load(), r = d.files[path] || { bm: [] }, bm = (r.bm || []).slice(), i = bm.indexOf(page);
       if (i < 0) bm.push(page); else bm.splice(i, 1);
       bm.sort(function (a, b) { return a - b; });
-      r.bm = bm; r.at = Date.now(); d.files[path] = r; store(d);
+      r.bm = bm; r.at = Date.now(); d.files[path] = r;
+      // marking a page means you want the book: it goes into Saved too
+      if (i < 0 && !(d.saved[path] && d.saved[path].on)) d.saved[path] = { on: true, t: r.t || '', a: r.a || '', at: Date.now() };
+      store(d);
       return i < 0;
     },
     /* personal library: saved books. Removing keeps a dated "off" record so the other device learns of it. */
@@ -77,6 +80,15 @@
     history: function () { return R.recent(0); },
     // take a book out of history (and Continue reading); its page and bookmarks are kept
     hide: function (path) { var d = load(), r = d.files[path]; if (!r) return; r.gone = true; r.at = Date.now(); store(d); },
+    /* first-page covers for the Saved shelf: small JPEGs kept on this device only */
+    cover: function (path) { try { return (JSON.parse(localStorage.getItem('sgl-covers') || '{}')[path] || {}).u || ''; } catch (e) { return ''; } },
+    setCover: function (path, url) {
+      try {
+        var c = JSON.parse(localStorage.getItem('sgl-covers') || '{}'); c[path] = { u: url, at: Date.now() };
+        var k = Object.keys(c); if (k.length > 120) k.sort(function (x, y) { return c[x].at - c[y].at; }).slice(0, k.length - 120).forEach(function (x) { delete c[x]; });
+        localStorage.setItem('sgl-covers', JSON.stringify(c));
+      } catch (e) {}
+    },
     user: null,
     // resolves once the cloud copy has been pulled in (or straight away when not signed in / offline)
     ready: null
