@@ -105,7 +105,9 @@
         Object.keys(d.saved).forEach(function (p) { if (d.saved[p].g === k && !(it[p] && it[p].on === false)) paths[p] = { t: d.saved[p].t, a: d.saved[p].a, at: d.saved[p].at }; });
         Object.keys(it).forEach(function (p) { if (it[p].on !== false) paths[p] = it[p]; else delete paths[p]; });
         var items = Object.keys(paths).map(function (p) { return { path: p, t: paths[p].t, a: paths[p].a, at: paths[p].at || 0 }; }).sort(function (x, y) { return x.at - y.at; });
-        return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, at: g[k].at, created: g[k].c || g[k].at, pin: !!g[k].pin, items: items };
+        // "used" = the last time you changed the list or read any book on it
+        var used = g[k].at || 0; items.forEach(function (x) { var f = d.files[x.path]; if (f && f.at > used) used = f.at; });
+        return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, at: g[k].at, used: used, created: g[k].c || g[k].at, items: items };
       }).sort(function (x, y) { return (x.created || 0) - (y.created || 0); });
     },
     newList: function (name) {
