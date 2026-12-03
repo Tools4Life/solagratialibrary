@@ -861,3 +861,7 @@ html.installed:has(body.rd-body){height:auto;overflow:visible}
 .editing .un-g.row-s{padding-top:4px}
 .un-g.row-s .bk{min-width:0}.un-g.row-s .bk-t{min-width:0;overflow:hidden}.un-g.row-s .bk-t b{overflow:hidden;text-overflow:ellipsis}
 @media (max-width:600px){.un-g.row-s .bk{flex:0 0 74px}}
+.sv-first.fills{transition:min-height .35s cubic-bezier(.2,.8,.2,1)}
+@media (max-width:600px){.un-g.row-s.fit .bk{flex:1 1 0}}
+.un-g.row-s.fit{overflow-x:visible}
+.sv-first[data-open="0"]{padding-bottom:0;transition:min-height .35s cubic-bezier(.2,.8,.2,1),padding .35s cubic-bezier(.2,.8,.2,1)}

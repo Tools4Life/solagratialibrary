@@ -519,13 +519,26 @@
     if (window.innerWidth > 600) return;
     var top = f.getBoundingClientRect().top + sc().scrollTop;
     var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - top;
-    if (f.offsetHeight < h) f.style.minHeight = h + 'px';
+    f.dataset.h = f.offsetHeight < h ? h : 0;
+    f.classList.toggle('fills', +f.dataset.h > 0);
+    if (+f.dataset.h) { var op = sc().scrollTop <= 8; f.dataset.open = op ? '1' : '0'; f.style.minHeight = op ? h + 'px' : '0px'; }
+    // Up next: when every book fits, spread them across the row; otherwise it's a swipe row
+    var row = document.querySelector('.un-g.row-s'); if (row) row.classList.toggle('fit', row.children.length <= 4);
     downArrow();
   }
   function downArrow() {
     var b = document.querySelector('.sv-down'); if (!b) return;
     var el = sc();
     b.classList.toggle('gone', el.scrollTop > 24 || el.scrollHeight <= el.clientHeight + 4);
+    // the space that keeps Lists off the first screen closes once you scroll, and opens again at the top
+    var f = document.querySelector('.sv-first');
+    if (f && +f.dataset.h) {
+      var open = el.scrollTop <= 8;
+      if (open !== (f.dataset.open !== '0')) {
+        f.dataset.open = open ? '1' : '0';
+        f.style.minHeight = open ? f.dataset.h + 'px' : '0px';
+      }
+    }
   }
   window.addEventListener('scroll', downArrow, { passive: true });
   document.body.addEventListener('scroll', downArrow, { passive: true });
