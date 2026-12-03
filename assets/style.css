@@ -838,3 +838,15 @@ body.rd-body .rd-bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-
 html.sh-open,html.sh-open body{overflow:hidden}
 .sh{overscroll-behavior:contain;touch-action:pan-y}
 .sh-grip{padding:8px 40px;margin:-6px 0 4px;background-clip:content-box;box-sizing:content-box}
+/* first screen on phones + the down arrow */
+.sv-first{position:relative;display:flex;flex-direction:column}
+.sv-down{display:none}
+@media (max-width:600px){
+  .sv-first{box-sizing:border-box;padding-bottom:44px}
+  .sv-down{display:flex;position:absolute;left:50%;bottom:6px;margin-left:-22px;width:44px;height:36px;align-items:center;justify-content:center;border:0;background:none;color:var(--mut3);cursor:pointer;opacity:.85;transition:opacity .25s ease,transform .25s ease;animation:nudge 2.4s ease-in-out 1s 2}
+  .sv-down.gone{opacity:0;transform:translateY(6px);pointer-events:none}
+  .sv-lists{padding-top:8px}
+}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.sv-down{animation:none}}
+@media (max-width:600px){.sv-down{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}

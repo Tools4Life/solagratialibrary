@@ -366,13 +366,14 @@
     }
     var chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var LS = R.lists ? R.lists() : [], ALSO = 2;
-    return (reading.length ? hero(reading[0]) : '') +
+    return '<div class="sv-first">' + (reading.length ? hero(reading[0]) : '') +
       (reading.length > 1 ? '<section class="sv-sec sv-also"><div class="sv-lab-row"><h2 class="sv-lab">Also reading</h2>' +
           (reading.length > 1 + ALSO ? '<a class="sv-more" href="library.html#history">' + (reading.length - 1 - ALSO) + ' more \u203a</a>' : '') + '</div>' + reading.slice(1, 1 + ALSO).map(also).join('') + '</section>' : '') +
       '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Up next</h2>' + (upnext.length ? '<span class="sv-cnt">' + upnext.length + (upnext.length === 1 ? ' book' : ' books') + '</span><button type="button" class="sv-edit" aria-pressed="false">Edit</button>' : '') + '</div>' +
         (upnext.length ? '<div class="un-g">' + upnext.map(function (r) { return card(r, 'sv'); }).join('') + '</div>'
           : '<p class="sv-empty">Tap the star beside any book in the Library to line it up here.</p>') + '</section>' +
-      '<section class="sv-sec"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +
+      '<button type="button" class="sv-down" aria-label="Scroll to your lists"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m6 9 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+      '<section class="sv-sec sv-lists"><div class="sv-lab-row"><h2 class="sv-lab">Lists</h2><button type="button" class="ln-new">+ New list</button></div>' +
         (LS.length ? '<div class="ln-l">' + LS.map(lrow).join('') + '</div>' : '<p class="sv-empty">Hold any book (or right-click it) to put it on a list.</p>') + '</section>' +
       '<nav class="sv-links">' +
         '<a href="library.html#completed"><span>Finished' + (completed.length ? ' <small>' + completed.length + '</small>' : '') + '</span>' + chev + '</a>' +
@@ -509,6 +510,26 @@
       if ((justDragged || editing()) && e.target.closest && e.target.closest('.bk a')) { e.preventDefault(); e.stopPropagation(); }
     }, true);
   })();
+  /* Saved on a phone: the first screen ends at Up next; a small arrow says there's more */
+  function firstScreen() {
+    var f = document.querySelector('.sv-first'); if (!f) return;
+    f.style.minHeight = '';
+    if (window.innerWidth > 600) return;
+    var top = f.getBoundingClientRect().top + window.scrollY;
+    var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - top;
+    if (f.offsetHeight < h) f.style.minHeight = h + 'px';
+    downArrow();
+  }
+  function downArrow() {
+    var b = document.querySelector('.sv-down'); if (!b) return;
+    b.classList.toggle('gone', window.scrollY > 24 || document.documentElement.scrollHeight <= window.innerHeight + 4);
+  }
+  window.addEventListener('scroll', downArrow, { passive: true });
+  window.addEventListener('resize', firstScreen);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sv-down'); if (!b) return;
+    var l = document.querySelector('.sv-lists'); if (l) window.scrollTo({ top: l.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
+  });
   // a full-width ledge under every row of covers on each shelf
   function ledges() {
     Array.prototype.forEach.call(document.querySelectorAll('.flt-row'), function (rw) {
@@ -646,7 +667,7 @@
   // reading synced from the other device: refresh the Continue reading list in place
   window.addEventListener('sgl-reading', function () {
     if (page === 'library' && (location.hash === '#saved' || location.hash === '#completed' || location.hash === '#history' || location.hash.indexOf('#list/') === 0)) { var mm = document.getElementById('main'); if (mm) { var wasEd = mm.classList.contains('editing'), sl = Array.prototype.map.call(mm.querySelectorAll('.row-s'), function (r) { return r.scrollLeft; }); if (document.activeElement && (document.activeElement.closest && document.activeElement.closest('.ln-form') || document.activeElement.classList.contains('sv-name') || document.activeElement.classList.contains('stk-in') || document.activeElement.classList.contains('flt-in'))) return;   // don't redraw under your typing
-        mm.innerHTML = savedHtml(location.hash.indexOf('#list/') === 0 ? 'list:' + location.hash.slice(6) : location.hash === '#completed' || location.hash === '#history' ? location.hash.slice(1) : ''); fillCovers(); rackArrows(); if (wasEd) { var eb = mm.querySelector('.sv-edit'); if (eb) { eb.setAttribute('aria-pressed', 'true'); eb.textContent = 'Done'; } } Array.prototype.forEach.call(mm.querySelectorAll('.row-s'), function (r, k) { if (sl[k]) r.scrollLeft = sl[k]; });  ledges(); } return; }
+        mm.innerHTML = savedHtml(location.hash.indexOf('#list/') === 0 ? 'list:' + location.hash.slice(6) : location.hash === '#completed' || location.hash === '#history' ? location.hash.slice(1) : ''); fillCovers(); requestAnimationFrame(firstScreen); rackArrows(); if (wasEd) { var eb = mm.querySelector('.sv-edit'); if (eb) { eb.setAttribute('aria-pressed', 'true'); eb.textContent = 'Done'; } } Array.prototype.forEach.call(mm.querySelectorAll('.row-s'), function (r, k) { if (sl[k]) r.scrollLeft = sl[k]; });  ledges(); } return; }
     var c = document.querySelector('.cont'), h = contHtml();
     if (c) { if (h) c.outerHTML = h; else c.remove(); }
     else if (h && page === 'library') {
@@ -1102,7 +1123,7 @@
     var sbar = document.querySelector('.lib-bar'); if (sbar) sbar.hidden = isSv;   // no search bar on Saved: room for your books
     Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (!isSv) main.classList.remove('editing');
-    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Finished' : hsh === '#history' ? 'History' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(lst ? 'list:' + lst[1] : stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' ? hsh.slice(1) : ''); fillCovers(); rackArrows(); ledges(); if (!keepScroll) window.scrollTo(0, 0); return; }
+    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Finished' : hsh === '#history' ? 'History' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(lst ? 'list:' + lst[1] : stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' ? hsh.slice(1) : ''); fillCovers(); requestAnimationFrame(firstScreen); rackArrows(); ledges(); if (!keepScroll) window.scrollTo(0, 0); return; }
     if (q.trim()) viewSearch(q.trim());
     else if (a) viewAuthor(a, parts.slice(1));
     else viewRoot();
