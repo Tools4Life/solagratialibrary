@@ -37,7 +37,7 @@
     save: function (path, patch) {
       var d = load(), r = d.files[path] || { bm: [] };
       for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) r[k] = patch[k];
-      if (patch.p) delete r.gone;                 // reading it again brings it back into history
+      if (patch.p) { delete r.gone; if (!patch.later) delete r.later; }   // reading it again brings it back into history (and out of Up next)
       r.at = Date.now();
       d.files[path] = r; store(d); return r;
     },
@@ -143,6 +143,15 @@
       store(d);
     },
     /* personal library: saved books. Removing keeps a dated "off" record so the other device learns of it. */
+    /* Up next = saved and not started (or put back); Reading = started and not finished */
+    isReading: function (path) { var r = load().files[path]; return !!(r && r.p && !r.gone && !r.later && !(r.done === true || (r.done !== false && r.n && r.p >= r.n - 1))); },
+    inUpNext: function (path) { return R.isSaved(path) && !R.isReading(path); },
+    toggleUpNext: function (path, info) {
+      if (R.inUpNext(path)) { R.toggleSave(path, info); return false; }
+      if (!R.isSaved(path)) R.toggleSave(path, info);
+      if (R.isReading(path)) { var d = load(), r = d.files[path]; r.later = true; r.at = Date.now(); store(d); }   // back to Up next; its page, bookmarks and History stay
+      return true;
+    },
     isSaved: function (path) { var s = load().saved[path]; return !!(s && s.on); },
     toggleSave: function (path, info) {
       var d = load(), cur = d.saved[path], on = !(cur && cur.on);
@@ -169,7 +178,7 @@
     recent: function (n) {
       var f = load().files;
       var all = Object.keys(f).filter(function (k) { return f[k].p && !f[k].gone; })
-        .map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] }; })
+        .map(function (k) { var r = f[k]; return { path: k, t: r.t, a: r.a, p: r.p, n: r.n, at: r.at, done: r.done, later: !!r.later, bm: r.bm || [] }; })
         .sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
       return n === 0 ? all : all.slice(0, n || 3);
     },

@@ -35,9 +35,9 @@ function fail(why) {
 if (!path || !BASE) { fail('no file'); throw new Error('no file'); }
 
 let doc = null, total = 0, ratio = 1.414, slots = [], current = 0, saveT = 0;
-/* a quick glance shouldn't land in History or Continue reading: a new book only counts once you
-   move off the page it opened on, or stay a minute (books already in progress always count) */
-let counts = !!(rec && rec.p && !rec.gone), startPage = 0, countT = 0;
+/* a quick look shouldn't count as reading: a new book only moves to Reading once you've gone
+   three pages from where it opened, stayed two minutes, or bookmarked a page (books already in progress always count) */
+let counts = !!(rec && rec.p && !rec.gone && !rec.later), startPage = 0, countT = 0;
 function engage() { if (counts) return; counts = true; clearTimeout(countT); if (total && current) R.save(path, { t: title, a: author, p: current, n: total }); }
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -49,7 +49,7 @@ function setPage(n, save) {
   bmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   bmBtn.setAttribute('aria-label', on ? 'Remove bookmark from this page' : 'Bookmark this page');
   $('orig').href = url + '#page=' + n;
-  if (!counts && startPage && n !== startPage) engage();
+  if (!counts && startPage && Math.abs(n - startPage) >= 3) engage();
   if (save !== false && counts) {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
@@ -247,7 +247,7 @@ function paintSave() {
   db.querySelector('span').textContent = dn ? 'Completed' : 'Mark as completed';
   const on = R.isSaved && R.isSaved(path);
   saveBtn.classList.toggle('on', !!on);
-  saveBtn.querySelector('span').textContent = on ? 'Saved to my library' : 'Save to my library';
+  saveBtn.querySelector('span').textContent = on ? 'In Up next' : 'Add to Up next';
 }
 paintSave();
 moreBtn.addEventListener('click', (e) => {
@@ -257,7 +257,12 @@ moreBtn.addEventListener('click', (e) => {
 moreP.addEventListener('click', (e) => {
   e.stopPropagation();
   const b = e.target.closest('[data-m]'); if (b) { mode(b.dataset.m, true); return; }
-  if (e.target.closest('#save')) { engage(); R.toggleSave(path, { t: title, a: author }); paintSave(); }
+  if (e.target.closest('#save')) {
+    // Up next is for later: putting this book there takes it out of Reading until you really read it
+    const on = R.toggleUpNext(path, { t: title, a: author });
+    if (on) { counts = false; startPage = current; clearTimeout(countT); countT = setTimeout(() => { if (!document.hidden) engage(); }, 120000); }
+    paintSave();
+  }
   if (e.target.closest('#focus')) setFocus(!focusOn(), true);
   if (e.target.closest('#done')) { engage(); const r = R.get(path) || {}; R.setDone(path, !isDone(r)); paintSave(); }
 });
@@ -312,7 +317,7 @@ window.addEventListener('resize', () => {
   if (!qs.get('p') && R.ready) { await R.ready; const fresh = R.get(path); if (fresh && fresh.p) page = fresh.p; }
   page = Math.max(1, Math.min(total, page));
   if (counts) R.save(path, { t: title, a: author, p: page, n: total });
-  else countT = setTimeout(() => { if (!document.hidden) engage(); }, 60000);
+  else countT = setTimeout(() => { if (!document.hidden) engage(); }, 120000);
   current = 0;
   requestAnimationFrame(() => { goTo(page); startPage = page; window.addEventListener('scroll', onScroll, { passive: true }); });
 })();

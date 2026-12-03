@@ -67,8 +67,8 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .btn.tap{transform:scale(.97);background:#FFD27A}
 .fr.tap{background:var(--card)}
 .fr{transition:background .6s ease,box-shadow .6s ease}
-.fr.hl{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:inset 3px 0 0 var(--acc)}
-.fr.hl .ico,.fr.hl .dl{color:var(--acc)}
+.fr.qhl{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:inset 3px 0 0 var(--acc)}
+.fr.qhl .ico,.fr.qhl .dl{color:var(--acc)}
 .fr.tap .dl{color:var(--acc)}
 .fr.tap .ico{transform:scale(1.12)}
 .ico{transition:transform .15s ease}
@@ -946,3 +946,6 @@ a.sv-showmore{display:inline-block}
 .ln-pin.on{opacity:1;color:var(--acc)}
 .ln-pin.on path{fill:currentColor}
 .sv-bar .ln-pin{width:36px;height:36px;margin-left:auto}
+.sv-bar .sv-del.sure{width:auto;padding:6px 12px;border-radius:999px;background:#D9534F;color:#fff;font:600 13px Manrope,system-ui,sans-serif}
+.sv-bar .sv-del.sure:hover{color:#fff}
+#save .i-in{display:none}#save.on .i-add{display:none}#save.on .i-in{display:block}#save.on path{fill:none}

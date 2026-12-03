@@ -205,7 +205,7 @@
   })();
   /* ---------- personal library: + puts a book in Up next (synced when signed in) ---------- */
   function svCell(path) {
-    var on = !!(window.SGLRead && window.SGLRead.isSaved(path));
+    var on = !!(window.SGLRead && window.SGLRead.inUpNext(path));
     return '<span class="dl sv' + (on ? ' on' : '') + '" data-sv="' + esc(path) + '" role="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from Up next' : 'Add to Up next') + '" title="' + (on ? 'In Up next' : 'Add to Up next') + '">' + I.star + '</span>';
   }
   document.addEventListener('click', function (e) {
@@ -220,7 +220,11 @@
     if (lx && window.SGLRead) {
       e.preventDefault(); e.stopPropagation();
       if (lx.hasAttribute('data-lx')) window.SGLRead.setInList(location.hash.split('/')[1], lx.getAttribute('data-lx'), false);
-      else if (lx.hasAttribute('data-ldel')) { window.SGLRead.deleteStack(lx.getAttribute('data-ldel')); location.hash = '#saved'; }
+      else if (lx.hasAttribute('data-ldel')) {
+        // first tap asks, second tap (within 4s) deletes
+        if (!lx.classList.contains('sure')) { lx.classList.add('sure'); lx.dataset.lbl = lx.innerHTML; lx.innerHTML = 'Delete list?'; clearTimeout(lx._t); lx._t = setTimeout(function () { lx.classList.remove('sure'); lx.innerHTML = lx.dataset.lbl; }, 4000); }
+        else { window.SGLRead.deleteStack(lx.getAttribute('data-ldel')); location.hash = '#lists'; }
+      }
       else {
         // + New list: a name field right where the lists are
         var sec = lx.closest('.sv-sec'), f = sec.querySelector('.ln-form');
@@ -241,7 +245,7 @@
     var b = e.target.closest ? e.target.closest('[data-sv]') : null; if (!b || !window.SGLRead) return;
     e.preventDefault(); e.stopPropagation();
     var path = b.getAttribute('data-sv'), au = byId[path.split('/')[0]], n = path.split('/').pop();
-    var on = window.SGLRead.toggleSave(path, { t: au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''), a: au ? au.name : path.split('/')[0] });
+    var on = window.SGLRead.toggleUpNext(path, { t: au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''), a: au ? au.name : path.split('/')[0] });
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from Up next' : 'Add to Up next'); b.title = on ? 'In Up next' : 'Add to Up next';
   }, true);
   var SV_SHOW = { hist: 40, lists: false };
@@ -335,7 +339,7 @@
         (recs.length ? '<div class="shelf-grid">' + recs.map(function (r) { return card(r, 'lx'); }).join('') + '</div>' : '<p class="sv-empty">Hold any book in the Library (or right-click it) and tick this list to add it.</p>');
     }
     if (view === 'reading') {
-      var rd = hist.filter(function (r) { return !done(r); });
+      var rd = hist.filter(function (r) { return !done(r) && !r.later; });
       return sub('Reading', rd.length) + (rd.length ? '<div class="hl">' + histHtml(rd) + '</div>' : '<p class="sv-empty">Books you\u2019ve started and not finished show here.</p>');
     }
     if (view === 'lists') {
@@ -351,8 +355,8 @@
           : '<p class="sv-empty">Books you finish, or mark as completed in the reader’s ⋯ menu, will be kept here.</p>');
     }
     // in progress: books you've opened and are partway through, most recent first (saved or not)
-    var reading = hist.filter(function (r) { return !done(r); });
-    var inHist = {}; hist.forEach(function (r) { inHist[r.path] = 1; });
+    var reading = hist.filter(function (r) { return !done(r) && !r.later; });
+    var inHist = {}; reading.forEach(function (r) { inHist[r.path] = 1; });
     // Up next: starred books you haven't started
     var upnext = sv.filter(function (r) { return !inHist[r.path] && !done(r); });
     function ago2(t) { var a = ago(t); return a ? a.charAt(0).toUpperCase() + a.slice(1) : ''; }
@@ -617,11 +621,11 @@
     document.body.appendChild(bg); document.body.appendChild(sh);
     function paint() {
       var i = info(cur), au = byId[cur.split('/')[0]], c = R.cover(cur), r = R.get(cur) || {};
-      var fin = r.done === true || (r.done !== false && r.n && r.p >= r.n - 1), star = R.isSaved(cur);
+      var fin = r.done === true || (r.done !== false && r.n && r.p >= r.n - 1), star = R.inUpNext(cur), rdg = R.isReading(cur);
       var box = function (on) { return '<span class="sh-box' + (on ? ' on' : '') + '">' + (on ? '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 7.2 2.6 2.6L11 4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</span>'; };
       sh.innerHTML = '<span class="sh-grip" aria-hidden="true"></span>' +
         '<div class="sh-h"><span class="sh-c">' + (c ? '<img src="' + c + '" alt="">' : '<span class="bk-ph"><b>' + esc(i.t) + '</b></span>') + '</span><div><b>' + esc(i.t) + '</b><span>' + (au ? '<span class="nr-p">' + portrait(au) + '</span>' : '') + esc(i.a) + '</span></div></div>' +
-        '<button type="button" class="sh-row sh-star' + (star ? ' on' : '') + '" data-sh="star">' + (star ? '<svg class="i-in" aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" fill="currentColor"/><path d="m6.4 10.2 2.4 2.4 4.8-5" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg class="i-add" aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.6v6.8M6.6 10h6.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>') + (star ? 'In Up next' : 'Add to Up next') + '</button>' +
+        '<button type="button" class="sh-row sh-star' + (star ? ' on' : '') + '" data-sh="star">' + (star ? '<svg class="i-in" aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" fill="currentColor"/><path d="m6.4 10.2 2.4 2.4 4.8-5" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg class="i-add" aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.6v6.8M6.6 10h6.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>') + (star ? 'In Up next' : rdg ? 'Move back to Up next' : 'Add to Up next') + '</button>' +
         '<div class="sh-lab">Add to list</div>' +
         R.lists().map(function (l) { var on = l.items.some(function (x) { return x.path === cur; }); return '<button type="button" class="sh-row sh-ck" data-sh="list" data-id="' + l.id + '">' + box(on) + '<span>' + esc(l.name) + '</span><small>' + l.items.length + '</small></button>'; }).join('') +
         '<form class="sh-new"><input name="n" placeholder="+ New list" maxlength="60" enterkeyhint="done" aria-label="New list name"></form>' +
@@ -665,7 +669,7 @@
     sh.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sh]'); if (!b) return;
       var k = b.getAttribute('data-sh'), i = info(cur);
-      if (k === 'star') R.toggleSave(cur, i);
+      if (k === 'star') R.toggleUpNext(cur, i);
       else if (k === 'list') { var id = b.getAttribute('data-id'); R.setInList(id, cur, !R.inList(id, cur), i); }
       else if (k === 'fin') { var r = R.get(cur) || {}, fin = r.done === true || (r.done !== false && r.n && r.p >= r.n - 1); R.save(cur, { t: i.t, a: i.a, p: r.p || 1, n: r.n }); R.setDone(cur, !fin); }
       paint();
@@ -1167,11 +1171,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (!isSv) main.classList.remove('editing');
     main.classList.toggle('svm', isSv);   // Saved pages: one centred column on iPad and desktop
-    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Finished' : hsh === '#history' ? 'History' : hsh === '#lists' ? 'Lists' : hsh === '#reading' ? 'Reading' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(lst ? 'list:' + lst[1] : stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' || hsh === '#lists' || hsh === '#reading' ? hsh.slice(1) : ''); fillCovers(); requestAnimationFrame(firstScreen); rackArrows(); ledges(); if (!keepScroll) window.scrollTo(0, 0); return; }
+    if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Finished' : hsh === '#history' ? 'History' : hsh === '#lists' ? 'Lists' : hsh === '#reading' ? 'Reading' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(lst ? 'list:' + lst[1] : stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' || hsh === '#lists' || hsh === '#reading' ? hsh.slice(1) : ''); fillCovers(); requestAnimationFrame(firstScreen); rackArrows(); ledges(); if (!keepScroll) toTop(); return; }
     if (q.trim()) viewSearch(q.trim());
     else if (a) viewAuthor(a, parts.slice(1));
     else viewRoot();
-    if (!keepScroll) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
+    if (!keepScroll) toTop();
   }
   var timer = 0;
   function applyQuery() {
@@ -1186,7 +1190,24 @@
     try { localStorage.setItem('sgl-view', VIEW); } catch (e) {}
     paintToggle(); route(true);
   });
-  window.addEventListener('hashchange', function () { route(); });
+  /* going back (browser back, or tapping the folder you came from) returns to where you were in it */
+  var TRAIL = [{ h: location.hash || '#', y: 0 }], BACKY = -1;
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  var CLICK = { t: 0, y: 0 };
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) { CLICK.t = Date.now(); CLICK.y = sc().scrollTop; } }, true);
+  function toTop() {
+    var y = BACKY > 0 ? BACKY : 0; BACKY = -1;
+    var el = sc(); try { el.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { el.scrollTop = y; } if (!y) { window.scrollTo({ top: 0, behavior: 'instant' }); document.body.scrollTop = 0; }
+  }
+  window.addEventListener('hashchange', function () {
+    var h = location.hash || '#', top = TRAIL[TRAIL.length - 1];
+    top.y = Date.now() - CLICK.t < 1500 ? CLICK.y : sc().scrollTop;   // where you were when you tapped the link (the browser may already have jumped)
+    var prev = TRAIL[TRAIL.length - 2];
+    if (prev && prev.h === h) { TRAIL.pop(); BACKY = prev.y; }
+    else TRAIL.push({ h: h, y: 0 });
+    if (TRAIL.length > 40) TRAIL.shift();
+    route();
+  });
   paintToggle(); route();
   // arriving from a quotation: point out the book it came from for a few seconds
   (function () {
@@ -1195,9 +1216,9 @@
     var row = null;
     Array.prototype.forEach.call(main.querySelectorAll('.fr[data-f]'), function (el) { if (el.getAttribute('data-f') === want) row = el; });
     if (!row) return;
-    row.classList.add('hl');
+    row.classList.add('qhl');
     setTimeout(function () { if (row.scrollIntoView) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 250);
-    setTimeout(function () { row.classList.remove('hl'); }, 5000);
+    setTimeout(function () { row.classList.remove('qhl'); }, 5000);
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   })();
 })();
