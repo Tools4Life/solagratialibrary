@@ -617,3 +617,8 @@ body.focus .rd-page{box-shadow:none}
 .sv-list{margin-top:8px}
 @media (max-width:900px){.sv-tabs,.sv-bar{margin:0 20px}.sv-tabs{gap:20px}}
 .sv-tabs + .sv-list .fr:first-child{border-top:0}
+.stk-in{display:none;width:100%;margin-top:2px;padding:4px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--field);color:var(--fg);font:600 14px Manrope,system-ui,sans-serif}
+.stk-in:focus{outline:none;border-color:var(--acc)}
+.editing .stk .bk-t{display:none}
+.editing .stk-in{display:block}
+.sv-list .fr{grid-template-columns:minmax(0,1fr) 70px 44px}.sv-list .fr .ty{display:none}@media (max-width:900px){.sv-list .fr{grid-template-columns:minmax(0,1fr) 44px}}

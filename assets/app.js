@@ -258,7 +258,7 @@
     }
     function hrow(r) {
       var href = BASE + enc(r.path), bits = [esc(r.a || r.path.split('/')[0]), 'p. ' + r.p + (r.n ? ' of ' + r.n : ''), ago(r.at)];
-      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty">PDF</span><span class="sz r">' + (r.n ? Math.round(100 * r.p / r.n) + '%' : '') + '</span>' +
+      return '<a class="fr sa" href="' + href + '"><span class="nm">' + I.file + '<span><b>' + esc(r.t || r.path.split('/').pop()) + '</b><em>' + bits.join(' · ') + '</em></span></span><span class="ty"></span><span class="sz r">' + (r.n && Math.round(100 * r.p / r.n) >= 1 ? Math.round(100 * r.p / r.n) + '%' : '') + '</span>' +
         '<span class="dl hx" data-hx="' + esc(r.path) + '" role="button" aria-label="Remove from history" title="Remove from history">×</span></a>';
     }
     // a stack: up to four covers in a 2×2 tile, like a folder on the iPhone
@@ -268,7 +268,9 @@
         '<button type="button" class="bk-x" data-ds="' + st.id + '" aria-label="Unstack ' + esc(st.name) + '">×</button>' +
         '<a class="bk-c stk-c" href="library.html#stack/' + st.id + '" data-stack="' + st.id + '"><span class="stk-g">' + minis + '</span></a>' +
         '<span class="bk-pr none"><i></i></span>' +
-        '<a class="bk-t" href="library.html#stack/' + st.id + '"><b>' + esc(st.name) + '</b><span>' + st.books.length + (st.books.length === 1 ? ' book' : ' books') + '</span></a></div>';
+        '<a class="bk-t" href="library.html#stack/' + st.id + '"><b>' + esc(st.name) + '</b><span>' + st.books.length + (st.books.length === 1 ? ' book' : ' books') + '</span></a>' +
+        // in Edit mode the name turns into a field you can type in
+        '<input class="stk-in" data-rename="' + st.id + '" value="' + esc(st.name) + '" aria-label="Name of this stack" maxlength="60" enterkeyhint="done"></div>';
     }
     var hist = R.history();
     // Saved is the shelf you read from; finished books move to their own Completed page
@@ -308,8 +310,12 @@
     return tabs('saved', shelf.length > 0) +
       (shelf.length ? rack('', items, 'sv', '', 'saved') : '<p class="sv-empty">Nothing saved yet. Tap the star beside any book in the Library, or bookmark a page in the reader, and it will sit here.</p>');
   }
-  document.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('sv-name') && window.SGLRead) window.SGLRead.renameStack(location.hash.split('/')[1], e.target.value); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('sv-name')) e.target.blur(); });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t.classList || !window.SGLRead) return;
+    if (t.classList.contains('stk-in')) window.SGLRead.renameStack(t.getAttribute('data-rename'), t.value);
+    else if (t.classList.contains('sv-name')) window.SGLRead.renameStack(location.hash.split('/')[1], t.value);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && (e.target.classList.contains('sv-name') || e.target.classList.contains('stk-in'))) e.target.blur(); });
   document.addEventListener('click', function (e) {
     var ed = e.target.closest ? e.target.closest('.sv-edit') : null;
     if (ed) { var on = ed.getAttribute('aria-pressed') !== 'true'; ed.setAttribute('aria-pressed', on); ed.textContent = on ? 'Done' : 'Edit'; document.getElementById('main').classList.toggle('editing', on); return; }
@@ -363,7 +369,7 @@
     }
     function startEl(t) {
       var m = document.getElementById('main'); if (!m || !m.classList.contains('editing')) return null;
-      var el = t.closest && t.closest('[data-rack="saved"] .bk'); if (!el || t.closest('.bk-x')) return null;
+      var el = t.closest && t.closest('[data-rack="saved"] .bk'); if (!el || t.closest('.bk-x') || t.closest('input')) return null;
       return el;
     }
     document.addEventListener('touchstart', function (e) {
@@ -453,7 +459,7 @@
   }
   // reading synced from the other device: refresh the Continue reading list in place
   window.addEventListener('sgl-reading', function () {
-    if (page === 'library' && (location.hash === '#saved' || location.hash === '#completed' || location.hash === '#history' || location.hash.indexOf('#stack/') === 0)) { var mm = document.getElementById('main'); if (mm) { var wasEd = mm.classList.contains('editing'), sl = Array.prototype.map.call(mm.querySelectorAll('.row-s'), function (r) { return r.scrollLeft; }); if (document.activeElement && document.activeElement.classList.contains('sv-name')) return;   // don't redraw under your typing
+    if (page === 'library' && (location.hash === '#saved' || location.hash === '#completed' || location.hash === '#history' || location.hash.indexOf('#stack/') === 0)) { var mm = document.getElementById('main'); if (mm) { var wasEd = mm.classList.contains('editing'), sl = Array.prototype.map.call(mm.querySelectorAll('.row-s'), function (r) { return r.scrollLeft; }); if (document.activeElement && (document.activeElement.classList.contains('sv-name') || document.activeElement.classList.contains('stk-in'))) return;   // don't redraw under your typing
         mm.innerHTML = savedHtml(location.hash.indexOf('#stack/') === 0 ? 'stack:' + location.hash.slice(7) : location.hash === '#completed' || location.hash === '#history' ? location.hash.slice(1) : ''); fillCovers(); rackArrows(); if (wasEd) { var eb = mm.querySelector('.sv-edit'); if (eb) { eb.setAttribute('aria-pressed', 'true'); eb.textContent = 'Done'; } } Array.prototype.forEach.call(mm.querySelectorAll('.row-s'), function (r, k) { if (sl[k]) r.scrollLeft = sl[k]; }); } return; }
     var c = document.querySelector('.cont'), h = contHtml();
     if (c) { if (h) c.outerHTML = h; else c.remove(); }
