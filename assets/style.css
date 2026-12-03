@@ -911,3 +911,8 @@ html.installed:has(body.rd-body){height:auto;overflow:visible}
 .sv-showmore small{font-weight:500;color:var(--mut3);margin-left:4px}
 .hl .sv-showmore{margin-top:14px}
 .ln-e{left:15px;aspect-ratio:3/4;border:1.5px dashed var(--line2);border-radius:4px}
+/* All lists page */
+a.sv-showmore{display:inline-block}
+.sv-lists .sv-lab-row .sv-more{margin-left:auto}
+.sv-all{margin-top:4px}
+@media (min-width:601px){.ln-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
