@@ -240,7 +240,7 @@
       var href = BASE + enc(r.path), au = byId[r.path.split('/')[0]], cov = R.cover(r.path), t = r.t || r.path.split('/').pop();
       var pct = r.p && r.n && !done(r) ? Math.max(2, Math.round(100 * r.p / r.n)) : 0;   // finished books need no bar
       return '<div class="bk" data-p="' + esc(r.path) + '">' +
-        (kind === 'none' ? '' : '<button type="button" class="bk-x" data-' + kind + '="' + esc(r.path) + '" aria-label="' + (kind === 'un' ? 'Take out of this stack' : 'Remove from Saved') + '">×</button>') +
+        (kind === 'none' ? '' : '<button type="button" class="bk-x" data-' + kind + '="' + esc(r.path) + '" aria-label="' + (kind === 'un' ? 'Take out of this collection' : 'Remove from Saved') + '">×</button>') +
         '<a class="bk-c" href="' + href + '" data-cover="' + esc(r.path) + '">' +
           (cov ? '<img class="bk-img" src="' + cov + '" alt="">' : '<span class="bk-ph"><b>' + esc(t) + '</b></span>') +
           (au ? '<span class="bk-au">' + portrait(au) + '</span>' : '') +
@@ -265,12 +265,12 @@
     function stackCard(st) {
       var minis = st.books.slice(0, 4).map(function (r) { var c = R.cover(r.path); return c ? '<img src="' + c + '" alt="">' : '<span data-mini="' + esc(r.path) + '"></span>'; }).join('');
       return '<div class="bk stk" data-p="stack:' + st.id + '">' +
-        '<button type="button" class="bk-x" data-ds="' + st.id + '" aria-label="Unstack ' + esc(st.name) + '">×</button>' +
-        '<a class="bk-c stk-c" href="library.html#stack/' + st.id + '" data-stack="' + st.id + '"><span class="stk-g">' + minis + '</span></a>' +
+        '<button type="button" class="bk-x" data-ds="' + st.id + '" aria-label="Split ' + esc(st.name) + '">×</button>' +
+        '<a class="bk-c stk-c" href="library.html#collection/' + st.id + '" data-stack="' + st.id + '"><span class="stk-g">' + minis + '</span></a>' +
         '<span class="bk-pr none"><i></i></span>' +
-        '<a class="bk-t" href="library.html#stack/' + st.id + '"><b>' + esc(st.name) + '</b><span>' + st.books.length + (st.books.length === 1 ? ' book' : ' books') + '</span></a>' +
+        '<a class="bk-t" href="library.html#collection/' + st.id + '"><b>' + esc(st.name) + '</b><span>' + st.books.length + (st.books.length === 1 ? ' book' : ' books') + '</span></a>' +
         // in Edit mode the name turns into a field you can type in
-        '<input class="stk-in" data-rename="' + st.id + '" value="' + esc(st.name) + '" aria-label="Name of this stack" maxlength="60" enterkeyhint="done"></div>';
+        '<input class="stk-in" data-rename="' + st.id + '" value="' + esc(st.name) + '" aria-label="Name of this collection" maxlength="60" enterkeyhint="done"></div>';
     }
     var hist = R.history();
     // Saved is the shelf you read from; finished books move to their own Completed page
@@ -295,9 +295,9 @@
     if (view && view.indexOf('stack:') === 0) {
       var st = live[view.slice(6)];
       var crumb = '<nav class="crumb sv-crumb" aria-label="Breadcrumb"><a href="library.html#saved">Saved</a><i>/</i>';
-      if (!st) return crumb + '<span>Stack</span></nav><p class="sv-empty">This stack is gone.</p>';
-      return '<div class="sv-bar">' + crumb + '<input class="sv-name" value="' + esc(st.name) + '" aria-label="Stack name" maxlength="60" enterkeyhint="done"></nav>' +
-          '<span class="sv-sp"></span><button type="button" class="sv-del" data-del="' + st.id + '">Unstack</button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
+      if (!st) return crumb + '<span>Collection</span></nav><p class="sv-empty">This collection is gone.</p>';
+      return '<div class="sv-bar">' + crumb + '<input class="sv-name" value="' + esc(st.name) + '" aria-label="Collection name" maxlength="60" enterkeyhint="done"></nav>' +
+          '<span class="sv-sp"></span><button type="button" class="sv-del" data-del="' + st.id + '">Split</button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
         '<div class="shelf-grid">' + st.books.map(function (r) { return card(r, 'un'); }).join('') + '</div>';
     }
     if (view === 'history') {
@@ -459,8 +459,8 @@
   }
   // reading synced from the other device: refresh the Continue reading list in place
   window.addEventListener('sgl-reading', function () {
-    if (page === 'library' && (location.hash === '#saved' || location.hash === '#completed' || location.hash === '#history' || location.hash.indexOf('#stack/') === 0)) { var mm = document.getElementById('main'); if (mm) { var wasEd = mm.classList.contains('editing'), sl = Array.prototype.map.call(mm.querySelectorAll('.row-s'), function (r) { return r.scrollLeft; }); if (document.activeElement && (document.activeElement.classList.contains('sv-name') || document.activeElement.classList.contains('stk-in'))) return;   // don't redraw under your typing
-        mm.innerHTML = savedHtml(location.hash.indexOf('#stack/') === 0 ? 'stack:' + location.hash.slice(7) : location.hash === '#completed' || location.hash === '#history' ? location.hash.slice(1) : ''); fillCovers(); rackArrows(); if (wasEd) { var eb = mm.querySelector('.sv-edit'); if (eb) { eb.setAttribute('aria-pressed', 'true'); eb.textContent = 'Done'; } } Array.prototype.forEach.call(mm.querySelectorAll('.row-s'), function (r, k) { if (sl[k]) r.scrollLeft = sl[k]; }); } return; }
+    if (page === 'library' && (location.hash === '#saved' || location.hash === '#completed' || location.hash === '#history' || location.hash.indexOf('#collection/') === 0)) { var mm = document.getElementById('main'); if (mm) { var wasEd = mm.classList.contains('editing'), sl = Array.prototype.map.call(mm.querySelectorAll('.row-s'), function (r) { return r.scrollLeft; }); if (document.activeElement && (document.activeElement.classList.contains('sv-name') || document.activeElement.classList.contains('stk-in'))) return;   // don't redraw under your typing
+        mm.innerHTML = savedHtml(location.hash.indexOf('#collection/') === 0 ? 'stack:' + location.hash.slice(12) : location.hash === '#completed' || location.hash === '#history' ? location.hash.slice(1) : ''); fillCovers(); rackArrows(); if (wasEd) { var eb = mm.querySelector('.sv-edit'); if (eb) { eb.setAttribute('aria-pressed', 'true'); eb.textContent = 'Done'; } } Array.prototype.forEach.call(mm.querySelectorAll('.row-s'), function (r, k) { if (sl[k]) r.scrollLeft = sl[k]; }); } return; }
     var c = document.querySelector('.cont'), h = contHtml();
     if (c) { if (h) c.outerHTML = h; else c.remove(); }
     else if (h && page === 'library') {
@@ -911,7 +911,8 @@
     if (document.activeElement !== qEl) qEl.value = q;
     lib.classList.toggle('root', !a);
     viewBtn.hidden = lettersEl.hidden = !!a || !!q.trim();
-    var stk = /^#stack\/(.+)$/.exec(hsh), isSv = hsh === '#saved' || hsh === '#completed' || hsh === '#history' || !!stk;
+    if (hsh.indexOf('#stack/') === 0) { hsh = '#collection/' + hsh.slice(7); try { history.replaceState(null, '', hsh); } catch (e) {} }   // old links
+    var stk = /^#collection\/(.+)$/.exec(hsh), isSv = hsh === '#saved' || hsh === '#completed' || hsh === '#history' || !!stk;
     Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (!isSv) main.classList.remove('editing');
     if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Completed' : hsh === '#history' ? 'History' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' ? hsh.slice(1) : ''); fillCovers(); rackArrows(); if (!keepScroll) window.scrollTo(0, 0); return; }

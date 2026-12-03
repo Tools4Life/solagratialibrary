@@ -62,17 +62,17 @@
       store(d);
     },
     /* stacks: books grouped on the Saved shelf, like folders */
-    stacks: function () { var g = load().groups; return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) { return { id: k, name: g[k].name, o: g[k].o, at: g[k].at }; }); },
+    stacks: function () { var g = load().groups; return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) { return { id: k, name: g[k].name === 'New stack' ? 'New collection' : g[k].name, o: g[k].o, at: g[k].at }; }); },
     makeStack: function (a, b) {
       var d = load(), now = Date.now(), id = 's' + now.toString(36), A = d.saved[a], B = d.saved[b]; if (!A || !B) return '';
       var sameAuthor = a.split('/')[0] === b.split('/')[0];
-      d.groups[id] = { on: true, name: sameAuthor ? (B.a || a.split('/')[0]) : 'New stack', o: B.o, at: now };
+      d.groups[id] = { on: true, name: sameAuthor ? (B.a || a.split('/')[0]) : 'New collection', o: B.o, at: now };
       A.g = id; A.at = now; B.g = id; B.at = now;
       store(d); return id;
     },
     addToStack: function (path, id) { var d = load(), s = d.saved[path]; if (!s || !d.groups[id]) return; s.g = id; s.at = Date.now(); store(d); },
     unstack: function (path) { var d = load(), s = d.saved[path]; if (!s) return; delete s.g; s.o = -1; s.at = Date.now(); store(d); },
-    renameStack: function (id, name) { var d = load(), g = d.groups[id]; if (!g) return; g.name = String(name || '').trim().slice(0, 60) || 'Untitled stack'; g.at = Date.now(); store(d); },
+    renameStack: function (id, name) { var d = load(), g = d.groups[id]; if (!g) return; g.name = String(name || '').trim().slice(0, 60) || 'Untitled collection'; g.at = Date.now(); store(d); },
     deleteStack: function (id) {
       var d = load(), g = d.groups[id], now = Date.now(); if (!g) return;
       g.on = false; g.at = now;
