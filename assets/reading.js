@@ -16,8 +16,8 @@
   var V = '10.12.2';
 
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) { d.saved = d.saved || {}; return d; } } catch (e) {}
-    return { v: 1, files: {}, saved: {} };
+    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.files) { d.saved = d.saved || {}; d.groups = d.groups || {}; return d; } } catch (e) {}
+    return { v: 1, files: {}, saved: {}, groups: {} };
   }
   function store(d, fromCloud) {
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
@@ -52,10 +52,31 @@
       return i < 0;
     },
     setDone: function (path, on) { var d = load(), r = d.files[path] || { bm: [] }; r.done = !!on; r.at = Date.now(); delete r.gone; d.files[path] = r; store(d); },
-    // your own order for the Saved shelf (newly saved books go to the front)
-    reorder: function (paths) {
+    // your own order for the Saved shelf (newly saved books go to the front); stacks are "stack:<id>"
+    reorder: function (keys) {
       var d = load(), now = Date.now();
-      paths.forEach(function (k, i) { var s = d.saved[k]; if (s && s.o !== i) { s.o = i; s.at = now; } });
+      keys.forEach(function (k, i) {
+        var s = k.indexOf('stack:') === 0 ? d.groups[k.slice(6)] : d.saved[k];
+        if (s && s.o !== i) { s.o = i; s.at = now; }
+      });
+      store(d);
+    },
+    /* stacks: books grouped on the Saved shelf, like folders */
+    stacks: function () { var g = load().groups; return Object.keys(g).filter(function (k) { return g[k].on; }).map(function (k) { return { id: k, name: g[k].name, o: g[k].o, at: g[k].at }; }); },
+    makeStack: function (a, b) {
+      var d = load(), now = Date.now(), id = 's' + now.toString(36), A = d.saved[a], B = d.saved[b]; if (!A || !B) return '';
+      var sameAuthor = a.split('/')[0] === b.split('/')[0];
+      d.groups[id] = { on: true, name: sameAuthor ? (B.a || a.split('/')[0]) : 'New stack', o: B.o, at: now };
+      A.g = id; A.at = now; B.g = id; B.at = now;
+      store(d); return id;
+    },
+    addToStack: function (path, id) { var d = load(), s = d.saved[path]; if (!s || !d.groups[id]) return; s.g = id; s.at = Date.now(); store(d); },
+    unstack: function (path) { var d = load(), s = d.saved[path]; if (!s) return; delete s.g; s.o = -1; s.at = Date.now(); store(d); },
+    renameStack: function (id, name) { var d = load(), g = d.groups[id]; if (!g) return; g.name = String(name || '').trim().slice(0, 60) || 'Untitled stack'; g.at = Date.now(); store(d); },
+    deleteStack: function (id) {
+      var d = load(), g = d.groups[id], now = Date.now(); if (!g) return;
+      g.on = false; g.at = now;
+      Object.keys(d.saved).forEach(function (k) { if (d.saved[k].g === id) { delete d.saved[k].g; d.saved[k].at = now; } });
       store(d);
     },
     /* personal library: saved books. Removing keeps a dated "off" record so the other device learns of it. */
@@ -68,7 +89,7 @@
     saved: function () {
       var d = load(), s = d.saved, f = d.files;
       return Object.keys(s).filter(function (k) { return s[k].on; }).map(function (k) {
-        var r = f[k] || {}; return { path: k, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, o: s[k].o, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] };
+        var r = f[k] || {}; return { path: k, g: s[k].g, t: s[k].t || r.t, a: s[k].a || r.a, savedAt: s[k].at, o: s[k].o, p: r.p, n: r.n, at: r.at, done: r.done, bm: r.bm || [] };
       }).sort(function (x, y) {
         var xo = typeof x.o === 'number', yo = typeof y.o === 'number';
         if (xo && yo) return x.o - y.o;
@@ -116,7 +137,7 @@
     if (!ref) return;
     clearTimeout(pushT);
     pushT = setTimeout(function () {
-      var d = load(); F.fs.setDoc(ref, { v: 1, files: d.files, saved: d.saved, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
+      var d = load(); F.fs.setDoc(ref, { v: 1, files: d.files, saved: d.saved, groups: d.groups, at: Date.now() }).catch(function (e) { console.warn('sync push', e); });
     }, 1200);
   }
 
@@ -141,10 +162,10 @@
         var first = true;
         unsub = F.fs.onSnapshot(ref, function (snap) {
           var sd = snap.exists() ? snap.data() : {}, L = load();
-          var mf = merge(L.files, sd.files || {}), ms = merge(L.saved, sd.saved || {});
-          var changed = JSON.stringify([mf, ms]) !== JSON.stringify([L.files, L.saved]);
-          var behind = JSON.stringify([mf, ms]) !== JSON.stringify([sd.files || {}, sd.saved || {}]);
-          if (changed) store({ v: 1, files: mf, saved: ms }, true);
+          var mf = merge(L.files, sd.files || {}), ms = merge(L.saved, sd.saved || {}), mg = merge(L.groups, sd.groups || {});
+          var changed = JSON.stringify([mf, ms, mg]) !== JSON.stringify([L.files, L.saved, L.groups]);
+          var behind = JSON.stringify([mf, ms, mg]) !== JSON.stringify([sd.files || {}, sd.saved || {}, sd.groups || {}]);
+          if (changed) store({ v: 1, files: mf, saved: ms, groups: mg }, true);
           if (first && behind) push();          // this device had reading the cloud didn't
           if (first) { first = false; done(); }
           paint();

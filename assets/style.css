@@ -538,8 +538,8 @@ body[data-mode="night"]{background:#0B0C0E}
 .bk-pr i{display:block;height:100%;background:var(--acc)}
 .bk-pr.none{visibility:hidden}
 .bk-t{display:flex;flex-direction:column;gap:2px;color:var(--fg)}
-.bk-t b{font-weight:600;font-size:13px;line-height:1.3;height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bk-t span{font-size:12px;color:var(--mut3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.5em}
+.bk-t b{font-weight:600;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-t span{font-size:12px;color:var(--mut3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk-t:hover b{color:var(--acc)}
 .bk-x{display:none;position:absolute;top:6px;left:6px;z-index:3;width:28px;height:28px;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--fg);color:var(--bg);font:700 16px/1 Manrope,system-ui,sans-serif;cursor:pointer}
 .editing .bk-x{display:flex}
@@ -582,3 +582,37 @@ body.focus .rd-page{box-shadow:none}
 @media (max-width:900px){.shelf-grid{padding:14px 20px 8px}}
 @media (max-width:600px){.shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}}
 .sv-top .sv-h{padding:0}
+
+.sv-top .sv-h{display:flex;align-items:center}
+.sv-back{margin:0 4px 0 -10px;font-size:30px;line-height:1;padding-bottom:4px}
+/* stacks */
+.stk-c{background:var(--card)}
+.stk-g{position:absolute;inset:8px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+.stk-g img,.stk-g span{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:5px;background:#fff;border:1px solid var(--line)}
+.stk-g span{background:var(--field)}
+.bk.target .bk-c{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent);transform:scale(1.06)}
+.sv-name{flex:1;min-width:0;width:100%;border:0;border-bottom:1px solid transparent;background:none;color:var(--fg);font:inherit;letter-spacing:inherit;padding:0;outline:none}
+.sv-name:focus{border-bottom-color:var(--acc)}
+.sv-del{display:none;height:34px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--fg);font:600 13px Manrope,system-ui,sans-serif;cursor:pointer}
+.editing .sv-del{display:inline-block}
+.sv-top .sv-h{flex:1;min-width:0}
+/* mouse: drag the shelf like a finger */
+@media (hover:hover){.row-s{cursor:grab}}
+.row-s.grabbing{cursor:grabbing;scroll-snap-type:none}
+.row-s.grabbing a{pointer-events:none}
+.row-s img{-webkit-user-drag:none}
+.rack-nav{display:none!important}
+/* Saved / Completed / History use the Study tab bar; stacks use the Library breadcrumb */
+.sv-tabs{align-items:center}
+.sv-tabs a small{font-size:12px;font-weight:600;color:var(--mut3);margin-left:3px}
+.sv-sp{flex:1}
+.sv-tabs .sv-edit,.sv-bar .sv-edit,.sv-bar .sv-del{height:auto;padding:10px 0 12px;border:0;border-radius:0;background:none;color:var(--mut2);font:600 15px Manrope,system-ui,sans-serif}
+.sv-tabs .sv-edit:hover,.sv-bar .sv-edit:hover,.sv-bar .sv-del:hover{color:var(--acc)}
+.sv-tabs .sv-edit[aria-pressed=true],.sv-bar .sv-edit[aria-pressed=true]{background:none;color:var(--acc);font-weight:800}
+.sv-bar{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line);min-height:46px}
+.sv-crumb{flex:1;min-width:0;flex-wrap:nowrap}
+.sv-crumb .sv-name{font:600 14px Manrope,system-ui,sans-serif;color:var(--fg);flex:1;min-width:60px}
+.sv-bar .sv-del{display:none}
+.editing .sv-bar .sv-del{display:inline-block}
+.sv-list{margin-top:8px}
+@media (max-width:900px){.sv-tabs,.sv-bar{margin:0 20px}.sv-tabs{gap:20px}}
