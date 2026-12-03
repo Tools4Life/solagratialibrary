@@ -784,6 +784,7 @@
         var l = list.filter(function (r) { return byId[r[0]]; });
         if (sortByAuthor) l = l.slice().sort(function (x, y) { return (cut(x[2]) ? 1 : 0) - (cut(y[2]) ? 1 : 0) || byId[x[0]].key.localeCompare(byId[y[0]].key, 'en', { sensitivity: 'base' }) || coll.compare(x[1], y[1]); });
         return l.map(function (r) {
+          if (r[3]) return chRow([r[0], r[1], r[4], r[3]]);   // a part of a larger book, opened at its page
           var h = fileRow(byId[r[0]], r[1], r[2], true, true);
           if (label && /Sermons By TEXT\//.test(r[1])) h = h.replace(/<b>[^<]*<\/b>/, '<b>All sermons on ' + esc(label) + ', collected</b>');
           return h;
@@ -817,7 +818,7 @@
         S.ref.forEach(function (r) { if (!by[r[0]]) { by[r[0]] = []; groups.push(r[0]); } by[r[0]].push([r[1], r[2], r[3]]); });
         main.innerHTML = groups.map(function (g) { return '<div class="grp">' + esc(g) + '</div><div class="st-rows">' + rows(by[g], g !== 'Bibles') + '</div>'; }).join('');
       }
-      var TP = window.TOPICS || { topics: [] }, TV = '202611302224';
+      var TP = window.TOPICS || { topics: [] }, TV = '202612031955';
       var BACK = function (href, label) { return '<a class="dv-back" href="' + href + '" aria-label="' + label + '"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'; };
       function viewTopics() {
         var h = '', g = '';
