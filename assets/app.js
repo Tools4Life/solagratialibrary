@@ -175,6 +175,39 @@
 
   /* ---------- shared ordering: well-known names first, then everyone else A\u2013Z ---------- */
   var page = document.body.getAttribute('data-page');
+  /* ---------- PDFs open in the site's own reader (remembers your page, keeps bookmarks) ----------
+     Only once the file host has been seen to allow it; until then links open the PDF as before. */
+  (function () {
+    var ok = false;
+    try { var f = (localStorage.getItem('sgl-cors') || '').split(':'); ok = f[0] === '1'; var age = Date.now() - (+f[1] || 0);
+      if (!f[0] || (f[0] === '0' && age > 6 * 3600e3) || (f[0] === '1' && age > 7 * 864e5)) probe(); } catch (e) {}
+    function probe() {
+      if (!window.fetch) return;
+      var a = null, rel = '';
+      for (var i = 0; i < A.length && !rel; i++) for (var j = 0; j < A[i].files.length; j++) { var fl = A[i].files[j]; if (ext(fl[0]) === 'pdf' && fl[1] > 2048 && fl[1] < 2e6) { a = A[i]; rel = fl[0]; break; } }
+      if (!rel) return;
+      fetch(fileUrl(a, rel), { method: 'HEAD', mode: 'cors', cache: 'no-store' })
+        .then(function (r) { if (r.ok) { ok = true; try { localStorage.setItem('sgl-cors', '1:' + Date.now()); } catch (e) {} } })
+        .catch(function () { try { localStorage.setItem('sgl-cors', '0:' + Date.now()); } catch (e) {} });
+    }
+    document.addEventListener('click', function (e) {
+      if (!ok || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var l = e.target.closest ? e.target.closest('a[href]') : null; if (!l) return;
+      var href = l.getAttribute('href') || ''; if (href.indexOf(BASE) !== 0) return;
+      var hp = href.slice(BASE.length).split('#'), path = hp[0].split('/').map(function (x) { try { return decodeURIComponent(x); } catch (er) { return x; } }).join('/');
+      if (ext(path) !== 'pdf') return;
+      var au = byId[path.split('/')[0]], n = path.split('/').pop(), pm = /page=(\d+)/.exec(hp[1] || '');
+      e.preventDefault();
+      location.href = 'reader.html?f=' + encodeURIComponent(path) + (pm ? '&p=' + pm[1] : '') + '&t=' + encodeURIComponent(au ? fileTitle(n, au) : n.replace(/\.pdf$/i, ''));
+    }, true);
+  })();
+  function contHtml() {
+    var R = window.SGLRead; if (!R) return '';
+    var list = R.recent(3); if (!list.length) return '';
+    return '<div class="cont"><div class="cont-h">Continue reading</div>' + list.map(function (r) {
+      return '<a href="reader.html?f=' + encodeURIComponent(r.path) + '"><b>' + esc(r.t || r.path.split('/').pop()) + '</b><span>' + esc(r.a || '') + ' · p. ' + r.p + (r.n ? ' of ' + r.n : '') + '</span></a>';
+    }).join('') + '</div>';
+  }
   var PRI = ['Charles Spurgeon', 'Martin Luther', 'John Calvin', 'John Bunyan', 'George Whitefield', 'John Newton', 'J. C. Ryle', 'John Gill', 'Matthew Henry', 'Arthur W. Pink', 'Thomas Watson', 'Richard Baxter', 'Robert Murray MCheyne', 'Stephen Charnock', 'Thomas Boston', 'Isaac Watts', 'Augustus Toplady', 'John Fox', 'Richard Sibbes', 'Thomas Goodwin', 'Thomas Manton', 'Benjamin B Warfield', 'Horatius Bonar', 'J. C. Philpot'];
   var FACES = ['Charles Spurgeon', 'John Calvin', 'Martin Luther', 'John Bunyan', 'John Gill', 'Matthew Henry', 'Thomas Watson', 'Richard Baxter', 'Stephen Charnock', 'Thomas Boston', 'Isaac Watts', 'Horatius Bonar', 'J. C. Philpot', 'David Brainerd', 'William Carey', 'Robert Hawker', 'William Huntington', 'Octavius Winslow', 'Thomas Bradbury', 'Loraine Boettner', 'Henry Mahan', 'Don Fortner'];
   function rank(a) { var i = PRI.indexOf(a.id); return i < 0 ? 999 : i; }
@@ -543,13 +576,13 @@
     document.title = 'Library \u00b7 Sola Gratia Library';
     var people = A.filter(function (a) { return !a.ref && (!LETTER || a.L === LETTER); }), refs = LETTER ? [] : A.filter(function (a) { return a.ref; });
     if (VIEW === 'list') {
-      main.innerHTML = '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + people.map(authorRow).join('') +
+      main.innerHTML = (LETTER ? '' : contHtml()) + '<div><div class="tbl-h"><span>NAME</span><span>TYPE</span><span class="r">ITEMS</span><span></span></div>' + people.map(authorRow).join('') +
         (refs.length ? '<div class="grp">Bibles and reference</div>' + refs.map(authorRow).join('') : '') + '</div>';
     } else {
       // portraits only for the authors we have pictures of; everyone else is a plain name, with no placeholder circle
       var pics = people.filter(function (a) { return a.img; }), rest = people.filter(function (a) { return !a.img; });
       var names = function (l) { return '<div class="names">' + l.map(function (a) { return '<a class="row" href="' + libHref([a.id]) + '">' + esc(a.lf) + '</a>'; }).join('') + '</div>'; };
-      main.innerHTML = (pics.length ? '<div class="faces">' + pics.map(face).join('') + '</div>' : '') +
+      main.innerHTML = (LETTER ? '' : contHtml()) + (pics.length ? '<div class="faces">' + pics.map(face).join('') + '</div>' : '') +
         (rest.length ? (LETTER ? '' : '<h2 class="grp2">More authors</h2>') + names(rest) : '') +
         (refs.length ? '<h2 class="grp2">Bibles and reference</h2>' + names(refs) : '');
     }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reader · Sola Gratia Library</title>
+<script>(function(){var t;try{t=localStorage.getItem('sgl-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t);if(navigator.standalone===true)document.documentElement.className+=' installed'})();</script>
+<link rel="icon" href="assets/icon.svg?v=202612031100" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612031100">
+<link rel="manifest" href="manifest.webmanifest?v=202612031100">
+<meta name="theme-color" content="#0F1114">
+<meta name="apple-mobile-web-app-title" content="Sola Gratia">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=202612031100">
+</head>
+<body data-page="reader" class="rd-body">
+<header class="rd-bar" id="bar">
+<button class="rd-ic" id="back" type="button" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M13.5 4.5 7 11l6.5 6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="rd-ttl"><b id="ttl">Loading…</b><span id="sub"></span></div>
+<button class="rd-pg" id="pg" type="button" aria-label="Go to page">–</button>
+<button class="rd-ic" id="bm" type="button" aria-label="Bookmark this page" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.5 3h9a.5.5 0 0 1 .5.5V17l-5-3.4L5 17V3.5a.5.5 0 0 1 .5-.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+<button class="rd-ic" id="list" type="button" aria-label="Bookmarks" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 5.5h9M7 10h9M7 14.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.8" cy="5.5" r="1.1" fill="currentColor"/><circle cx="3.8" cy="10" r="1.1" fill="currentColor"/><circle cx="3.8" cy="14.5" r="1.1" fill="currentColor"/></svg></button>
+<a class="rd-ic" id="orig" href="#" target="_blank" rel="noopener" aria-label="Open the original PDF" title="Open the original PDF"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M11 3.5h5.5V9M16.5 3.5 9 11M14 12.5V16a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 4 16V7a.5.5 0 0 1 .5-.5H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</header>
+<div class="rd-panel" id="panel" hidden></div>
+<form class="rd-jump" id="jump" hidden><label for="jn">Go to page</label><input id="jn" type="number" inputmode="numeric" min="1"><button type="submit">Go</button></form>
+<main class="rd-pages" id="pages" aria-live="polite"></main>
+<div class="rd-msg" id="msg" hidden></div>
+<script src="assets/data.js?v=202612031100"></script>
+<script src="assets/reading.js?v=202612031100"></script>
+<script type="module" src="assets/reader.js?v=202612031100"></script>
+</body>
+</html>
