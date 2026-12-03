@@ -916,3 +916,10 @@ a.sv-showmore{display:inline-block}
 .sv-lists .sv-lab-row .sv-more{margin-left:auto}
 .sv-all{margin-top:4px}
 @media (min-width:601px){.ln-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
+/* list page: Delete is a bin icon, red on hover */
+.editing .sv-bar .sv-del{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:8px 0;flex:none}
+.sv-bar .sv-del:hover{color:#D9534F}
+/* phones: the down arrow floats, so the first screen needs no padding under Up next; the gap is only the space that keeps Lists off screen, and it closes on scroll */
+@media (max-width:600px){.sv-first{padding-bottom:0}.sv-lists{padding-top:0}}
+/* Up next with fewer than 4 books: same size as four, centred */
+@media (max-width:600px){.un-g.row-s.fit{justify-content:center}.un-g.row-s.fit .bk{flex:0 0 calc((100% - 36px) / 4)}}

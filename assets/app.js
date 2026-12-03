@@ -329,7 +329,7 @@
       if (!L) return '<div class="sv-sub">' + cr + '<span>List</span></nav></div><p class="sv-empty">This list is gone.</p>';
       var recs = L.items.map(function (x) { var r = R.get(x.path) || {}; return { path: x.path, t: x.t || r.t, a: x.a || r.a, p: r.p, n: r.n, done: r.done, at: r.at, bm: r.bm || [] }; });
       return '<div class="sv-bar sv-sub">' + cr + '<input class="sv-name" data-list="' + L.id + '" value="' + esc(L.name) + '" aria-label="List name" maxlength="60" enterkeyhint="done"></nav>' +
-          '<button type="button" class="sv-del" data-ldel="' + L.id + '">Delete list</button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
+          '<button type="button" class="sv-del" data-ldel="' + L.id + '" aria-label="Delete this list" title="Delete list"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.7 10.1A1.5 1.5 0 0 0 7.7 17h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10.1M8.5 8.5v5.5M11.5 8.5v5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="sv-edit" aria-pressed="false">Edit</button></div>' +
         (recs.length ? '<div class="shelf-grid">' + recs.map(function (r) { return card(r, 'lx'); }).join('') + '</div>' : '<p class="sv-empty">Hold any book in the Library (or right-click it) and tick this list to add it.</p>');
     }
     if (view === 'lists') {
