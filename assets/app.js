@@ -1140,6 +1140,7 @@
     var sbar = document.querySelector('.lib-bar'); if (sbar) sbar.hidden = isSv;   // no search bar on Saved: room for your books
     Array.prototype.forEach.call(document.querySelectorAll('.nav a.nv-lib, .nav a.nv-sv'), function (x) { var me = x.classList.contains('nv-sv') ? isSv : !isSv; if (me) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (!isSv) main.classList.remove('editing');
+    main.classList.toggle('svm', isSv);   // Saved pages: one centred column on iPad and desktop
     if (isSv) { lib.classList.remove('root'); viewBtn.hidden = lettersEl.hidden = true; document.title = (hsh === '#completed' ? 'Finished' : hsh === '#history' ? 'History' : 'Saved') + ' \u00b7 Sola Gratia Library'; main.classList.remove('editing'); main.innerHTML = savedHtml(lst ? 'list:' + lst[1] : stk ? 'stack:' + stk[1] : hsh === '#completed' || hsh === '#history' ? hsh.slice(1) : ''); fillCovers(); requestAnimationFrame(firstScreen); rackArrows(); ledges(); if (!keepScroll) window.scrollTo(0, 0); return; }
     if (q.trim()) viewSearch(q.trim());
     else if (a) viewAuthor(a, parts.slice(1));

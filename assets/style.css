@@ -822,7 +822,6 @@ body.rd-body .rd-bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-
 .un-g .bk-t span{display:none}
 @media (max-width:900px){.hero-b{margin:6px 20px 14px}}
 @media (max-width:600px){.hb-c{width:84px}.hero-b{padding:12px;gap:14px}.hb-b{gap:6px}.hb-b>b{font-size:16px}.hb-go{min-height:40px}}
-@media (min-width:901px){.hero-b,.sv-also{max-width:720px}}
 /* the book you're reading, on phones: tall like mockup C, cover centred */
 @media (max-width:600px){
   .hero-b{flex-direction:column;align-items:center;text-align:center;gap:12px;padding:18px 18px 16px}
@@ -866,3 +865,23 @@ html.installed:has(body.rd-body){height:auto;overflow:visible}
 .un-g.row-s.fit{overflow-x:visible}
 .sv-first[data-open="0"]{padding-bottom:0;transition:min-height .35s cubic-bezier(.2,.8,.2,1),padding .35s cubic-bezier(.2,.8,.2,1)}
 @media (min-width:601px){.un-g.row-s .bk{flex:0 0 120px}.un-g.row-s.fit .bk{flex:0 0 120px}}
+/* iPad and desktop: Saved is one centred column, every section the same width */
+@media (min-width:601px){
+  .main.svm{max-width:760px;width:100%;box-sizing:border-box;margin:0 auto;padding:20px 24px 64px}
+  .svm .sv-sec,.svm .sv-links,.svm .sv-sub,.svm .hero-b,.svm .hl{margin-left:0;margin-right:0;max-width:none}
+  .svm .crumb{padding-left:0;padding-right:0}
+  .svm .sv-sec .un-g.row-s{margin:0;padding:2px 0 6px;scroll-padding:0}
+  .svm .un-g.row-s .bk,.svm .un-g.row-s.fit .bk{flex:0 0 calc((100% - 56px) / 5.35)}
+  .svm .un-g .bk-t b{font-size:13px}
+  /* the book you're reading: a big card, cover centred, like the phone */
+  .svm .hero-b{flex-direction:column;align-items:center;text-align:center;gap:16px;padding:28px 28px 24px;margin:4px 0 22px;border-radius:20px}
+  .svm .hb-c{width:168px}
+  .svm .hb-cv .bk-ph{padding:16px 12px}.svm .hb-cv .bk-ph b{font-size:15px}
+  .svm .hb-au{width:48px;height:48px;left:-14px;bottom:-14px;border-width:3px}
+  .svm .hb-b{width:100%;max-width:420px;align-items:center;gap:9px}
+  .svm .hb-b>b{font-size:22px;line-height:1.25}
+  .svm .hb-a{font-size:14px}
+  .svm .hb-p{width:100%}
+  .svm .hb-go{width:100%;min-height:48px;font-size:15px;margin-top:4px}
+  .svm .ar{min-height:46px;font-size:15px}
+}
