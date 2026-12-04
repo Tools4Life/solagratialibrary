@@ -196,12 +196,46 @@ bmBtn.addEventListener('click', () => {
   bmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   if (!panel.hidden) paintPanel();
 });
+/* the book's own table of contents (PDF bookmarks), if it has one */
+let toc = null, tab = 'toc', tocQ = '';
+async function loadToc() {
+  try {
+    const ol = await doc.getOutline(); if (!ol || !ol.length) return;
+    const flat = [];
+    const walk = (items, d) => items.forEach((it) => { flat.push({ t: (it.title || '').trim(), d, dest: it.dest }); if (it.items && it.items.length && d < 2) walk(it.items, d + 1); });
+    walk(ol, 0);
+    await Promise.all(flat.map(async (e) => {
+      try {
+        let dest = e.dest; if (typeof dest === 'string') dest = await doc.getDestination(dest);
+        if (Array.isArray(dest) && dest[0] != null) e.p = typeof dest[0] === 'number' ? dest[0] + 1 : (await doc.getPageIndex(dest[0])) + 1;
+      } catch (x) {}
+    }));
+    toc = flat.filter((e) => e.p && e.t && !/^(cover|about this book|table of contents|title page)$/i.test(e.t));
+    if (!toc.length) { toc = null; return; }
+    listBtn.setAttribute('aria-label', 'Contents and bookmarks');
+    if (!panel.hidden) paintPanel();
+  } catch (e) {}
+}
+function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function paintPanel() {
+  if (toc && tab === 'toc') return paintToc();
   const r = R.get(path), bm = (r && r.bm) || [];
-  panel.innerHTML = '<div class="rd-ph">Bookmarks</div>' + (bm.length
+  panel.innerHTML = tabs() + (toc ? '' : '<div class="rd-ph">Bookmarks</div>') + (bm.length
     ? bm.map((n) => '<button type="button" data-p="' + n + '"><span>Page ' + n + '</span><i data-x="' + n + '" aria-label="Remove bookmark">×</i></button>').join('')
     : '<p class="rd-empty">No bookmarks yet. Tap the ribbon to mark the page you are on.</p>');
 }
+function tabs() { return toc ? '<div class="rd-tabs"><button type="button" data-tab="toc"' + (tab === 'toc' ? ' class="on"' : '') + '>Contents</button><button type="button" data-tab="bm"' + (tab === 'bm' ? ' class="on"' : '') + '>Bookmarks</button></div>' : ''; }
+function paintToc(keepFocus) {
+  let here = -1; toc.forEach((e, i) => { if (e.p <= current) here = i; });
+  const q = tocQ.trim().toLowerCase();
+  const rows = toc.map((e, i) => (q && e.t.toLowerCase().indexOf(q) < 0) ? '' :
+    '<button type="button" class="toc d' + e.d + (i === here ? ' here' : '') + '" data-p="' + e.p + '"><span>' + esc(e.t) + '</span><em>' + e.p + '</em></button>').join('');
+  const search = toc.length > 25 ? '<input class="rd-tq" type="search" placeholder="Find a chapter or day" value="' + esc(tocQ) + '" aria-label="Find in contents">' : '';
+  panel.innerHTML = '<div class="rd-head">' + tabs() + search + '</div><div class="rd-tl">' + (rows || '<p class="rd-empty">Nothing matches.</p>') + '</div>';
+  if (keepFocus) { const i = panel.querySelector('.rd-tq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
+  const h = panel.querySelector('.here'); if (h) h.scrollIntoView({ block: 'center' });
+}
+panel.addEventListener('input', (e) => { if (e.target.classList.contains('rd-tq')) { tocQ = e.target.value; paintToc(true); } });
 listBtn.addEventListener('click', (e) => {
   e.stopPropagation(); jump.hidden = true; moreP.hidden = true;
   panel.hidden = !panel.hidden; listBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
@@ -211,6 +245,8 @@ panel.addEventListener('click', (e) => {
   e.stopPropagation();
   const x = e.target.closest('[data-x]');
   if (x) { R.toggleBm(path, +x.dataset.x); paintPanel(); setPage(-1, false); setPage(visible(), false); return; }
+  const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; paintPanel(); return; }
+  if (e.target.closest('.rd-tq')) return;
   const b = e.target.closest('button[data-p]'); if (!b) return;
   panel.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); goTo(+b.dataset.p);
 });
@@ -307,6 +343,7 @@ window.addEventListener('resize', () => {
   total = doc.numPages;
   try { const p1 = await doc.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; } catch (e) {}
   makeSlots(); rw = pagesEl.clientWidth;
+  loadToc();
   // keep a small picture of the first page for the Saved shelf
   if (R.setCover && !R.cover(path)) doc.getPage(1).then((p1) => {
     const v = p1.getViewport({ scale: 1 }), vp = p1.getViewport({ scale: 300 / v.width }), c = document.createElement('canvas');

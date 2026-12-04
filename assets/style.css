@@ -951,3 +951,17 @@ a.sv-showmore{display:inline-block}
 #save .i-in{display:none}#save.on .i-add{display:none}#save.on .i-in{display:block}#save.on path{fill:none}
 .fr .sv{width:40px;height:40px;justify-self:center;align-self:center}
 .dv-sub{margin:18px 0 -4px;font-size:16px;font-weight:700;color:var(--fg)}
+/* reader: contents panel */
+.rd-tabs{display:flex;gap:4px;padding:2px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:-8px;background:var(--bg);z-index:1}
+.rd-head{position:sticky;top:-8px;z-index:2;background:var(--bg);margin:-8px -8px 0;padding:8px 8px 0}.rd-head .rd-tabs{position:static}
+.rd-panel .rd-tabs button{flex:1;justify-content:center;padding:8px;font-weight:600;font-size:14px;color:var(--mut3)}
+.rd-panel .rd-tabs button.on{background:var(--field);color:var(--fg)}
+.rd-tq{width:100%;box-sizing:border-box;margin:2px 0 6px;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--field);color:var(--fg);font:500 16px Manrope,system-ui,sans-serif}
+.rd-panel button.toc{gap:10px;text-align:left;font-size:14px;line-height:1.3;padding:8px 10px}
+.rd-panel button.toc span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-panel button.toc em{font-style:normal;font-size:12px;color:var(--mut3);flex:none}
+.rd-panel button.toc.d0{font-weight:600}
+.rd-panel button.toc.d1{padding-left:22px;font-weight:500}
+.rd-panel button.toc.d2{padding-left:34px;font-weight:400;color:var(--mut2,var(--fg))}
+.rd-panel button.toc.here{background:var(--field)}.rd-panel button.toc.here em{color:var(--acc)}
+@media (max-width:600px){.rd-panel{width:calc(100vw - 20px);max-height:70vh}}
