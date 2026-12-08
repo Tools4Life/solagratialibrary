@@ -965,3 +965,10 @@ a.sv-showmore{display:inline-block}
 .rd-panel button.toc.d2{padding-left:34px;font-weight:400;color:var(--mut2,var(--fg))}
 .rd-panel button.toc.here{background:var(--field)}.rd-panel button.toc.here em{color:var(--acc)}
 @media (max-width:600px){.rd-panel{width:calc(100vw - 20px);max-height:70vh}}
+/* reader: search inside the book */
+.rd-fq{width:100%;box-sizing:border-box;margin:2px 0 4px;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--field);color:var(--fg);font:500 16px Manrope,system-ui,sans-serif}
+.rd-fs{margin:2px 4px 6px;font-size:12px;color:var(--mut3);min-height:15px}
+.rd-panel button.hit{gap:10px;text-align:left;font-size:13.5px;line-height:1.35;padding:8px 10px;align-items:flex-start}
+.rd-panel button.hit span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut2,var(--fg))}
+.rd-panel button.hit mark{background:none;color:var(--acc);font-weight:700}
+.rd-panel button.hit em{font-style:normal;font-size:12px;color:var(--mut3);flex:none;padding-top:2px}

@@ -212,19 +212,58 @@ async function loadToc() {
     }));
     toc = flat.filter((e) => e.p && e.t && !/^(cover|about this book|table of contents|title page)$/i.test(e.t));
     if (!toc.length) { toc = null; return; }
-    listBtn.setAttribute('aria-label', 'Contents and bookmarks');
+    listBtn.setAttribute('aria-label', 'Contents, bookmarks and search');
     if (!panel.hidden) paintPanel();
   } catch (e) {}
 }
 function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function paintPanel() {
+  if (!toc && tab === 'toc') tab = 'bm';
+  if (tab === 'find') return paintFind();
   if (toc && tab === 'toc') return paintToc();
   const r = R.get(path), bm = (r && r.bm) || [];
-  panel.innerHTML = tabs() + (toc ? '' : '<div class="rd-ph">Bookmarks</div>') + (bm.length
+  panel.innerHTML = '<div class="rd-head">' + tabs() + '</div>' + (bm.length
     ? bm.map((n) => '<button type="button" data-p="' + n + '"><span>Page ' + n + '</span><i data-x="' + n + '" aria-label="Remove bookmark">×</i></button>').join('')
     : '<p class="rd-empty">No bookmarks yet. Tap the ribbon to mark the page you are on.</p>');
 }
-function tabs() { return toc ? '<div class="rd-tabs"><button type="button" data-tab="toc"' + (tab === 'toc' ? ' class="on"' : '') + '>Contents</button><button type="button" data-tab="bm"' + (tab === 'bm' ? ' class="on"' : '') + '>Bookmarks</button></div>' : ''; }
+function tabs() {
+  const t = (k, l) => '<button type="button" data-tab="' + k + '"' + (tab === k ? ' class="on"' : '') + '>' + l + '</button>';
+  return '<div class="rd-tabs">' + (toc ? t('toc', 'Contents') : '') + t('bm', 'Bookmarks') + t('find', 'Search') + '</div>';
+}
+/* search the words inside the PDF: page text is read once and kept while the book is open */
+const pageText = new Map(); let find = { q: '', hits: [], done: 0, run: 0, busy: false };
+async function textOf(n) {
+  if (pageText.has(n)) return pageText.get(n);
+  const pg = await doc.getPage(n), tc = await pg.getTextContent();
+  const t = tc.items.map((i) => i.str + (i.hasEOL ? ' ' : '')).join('').replace(/\s+/g, ' ');
+  pageText.set(n, t); return t;
+}
+async function runFind(q) {
+  const run = ++find.run; find = { q, hits: [], done: 0, run, busy: true }; paintFind();
+  const needle = q.toLowerCase(), order = [];
+  for (let i = 0; i < total; i++) order.push(((current - 1 + i) % total) + 1);   // start from where you are
+  let last = 0;
+  for (const n of order) {
+    if (find.run !== run) return;
+    let t = ''; try { t = await textOf(n); } catch (e) {}
+    const low = t.toLowerCase(); let at = low.indexOf(needle), k = 0;
+    while (at >= 0 && k < 3) { find.hits.push({ p: n, s: t.slice(Math.max(0, at - 50), at), m: t.substr(at, q.length), e: t.slice(at + q.length, at + q.length + 70) }); at = low.indexOf(needle, at + needle.length); k++; }
+    find.done++;
+    if (find.hits.length >= 300) break;
+    if (Date.now() - last > 250) { last = Date.now(); if (!panel.hidden && tab === 'find') paintFind(true); }
+  }
+  find.busy = false; find.hits.sort((a, b) => a.p - b.p);
+  if (!panel.hidden && tab === 'find') paintFind(true);
+}
+function paintFind(update) {
+  const f = find, status = !f.q ? '' : f.busy ? 'Searching\u2026 ' + f.done + ' of ' + total + ' pages \u00b7 ' + f.hits.length + ' found'
+    : f.hits.length ? f.hits.length + (f.hits.length >= 300 ? '+' : '') + (f.hits.length === 1 ? ' match' : ' matches') : 'No matches';
+  const list = f.hits.slice().sort((a, b) => a.p - b.p).map((h) => '<button type="button" class="hit" data-p="' + h.p + '"><span>\u2026' + esc(h.s) + '<mark>' + esc(h.m) + '</mark>' + esc(h.e) + '\u2026</span><em>' + h.p + '</em></button>').join('');
+  if (update && panel.querySelector('.rd-fs')) { panel.querySelector('.rd-fs').textContent = status; panel.querySelector('.rd-tl').innerHTML = list; return; }
+  panel.innerHTML = '<div class="rd-head">' + tabs() + '<form class="rd-ff"><input class="rd-fq" type="search" enterkeyhint="search" placeholder="Search this book" value="' + esc(f.q) + '" aria-label="Search this book"></form><p class="rd-fs">' + status + '</p></div><div class="rd-tl">' + list + '</div>';
+  if (!f.q) { const i = panel.querySelector('.rd-fq'); if (i) i.focus(); }
+}
+panel.addEventListener('submit', (e) => { e.preventDefault(); const i = panel.querySelector('.rd-fq'); const q = i && i.value.trim(); if (q && q.length > 1 && doc) { i.blur(); runFind(q); } });
 function paintToc(keepFocus) {
   let here = -1; toc.forEach((e, i) => { if (e.p <= current) here = i; });
   const q = tocQ.trim().toLowerCase();
@@ -235,7 +274,7 @@ function paintToc(keepFocus) {
   if (keepFocus) { const i = panel.querySelector('.rd-tq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
   const h = panel.querySelector('.here'); if (h) h.scrollIntoView({ block: 'center' });
 }
-panel.addEventListener('input', (e) => { if (e.target.classList.contains('rd-tq')) { tocQ = e.target.value; paintToc(true); } });
+panel.addEventListener('input', (e) => { if (e.target.classList.contains('rd-fq') && !e.target.value) { find.run++; find = { q: '', hits: [], done: 0, run: find.run, busy: false }; paintFind(true); return; } if (e.target.classList.contains('rd-tq')) { tocQ = e.target.value; paintToc(true); } });
 listBtn.addEventListener('click', (e) => {
   e.stopPropagation(); jump.hidden = true; moreP.hidden = true;
   panel.hidden = !panel.hidden; listBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
@@ -246,7 +285,7 @@ panel.addEventListener('click', (e) => {
   const x = e.target.closest('[data-x]');
   if (x) { R.toggleBm(path, +x.dataset.x); paintPanel(); setPage(-1, false); setPage(visible(), false); return; }
   const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; paintPanel(); return; }
-  if (e.target.closest('.rd-tq')) return;
+  if (e.target.closest('.rd-tq,.rd-fq,.rd-ff')) return;
   const b = e.target.closest('button[data-p]'); if (!b) return;
   panel.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); goTo(+b.dataset.p);
 });
